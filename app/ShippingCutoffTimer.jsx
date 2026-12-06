@@ -1,17 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DEFAULT_CUTOFF_TIME } from "@/lib/shippingNotice";
 
-// 오전 7시 마감(이미 전 사이트에서 안내 중인 실제 마감 시각)까지 남은 시간을 1초 단위로
-// 보여준다. 마감 시각 자체은 lib/shippingNotice.js의 안내 문구와 같은 사실(오전 7시)을
-// 쓸 뿐, 여기서 새로 만들지 않는다.
+// 마감 시각까지 남은 시간을 1초 단위로 보여준다. cutoffTime은 "HH:MM" 형식(예: "08:30",
+// "14:00") — 상품마다 다를 수 있어 lib/sheet.js가 정한 product.shippingCutoff를 그대로 받는다.
+// 형식을 알아볼 수 없으면 전체 기본 마감(08:30)으로 대신한다.
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
-const CUTOFF_HOUR_KST = 7;
 
-function msUntilNextCutoff(now) {
+function parseCutoff(cutoffTime) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(cutoffTime || "").trim());
+  if (!m) return parseCutoff(DEFAULT_CUTOFF_TIME);
+  const hour = Number(m[1]);
+  const minute = Number(m[2]);
+  if (hour > 23 || minute > 59) return parseCutoff(DEFAULT_CUTOFF_TIME);
+  return { hour, minute };
+}
+
+function msUntilNextCutoff(now, cutoffTime) {
+  const { hour, minute } = parseCutoff(cutoffTime);
   const kstNow = new Date(now.getTime() + KST_OFFSET_MS);
   const cutoffToday = new Date(
-    Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate(), CUTOFF_HOUR_KST, 0, 0)
+    Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate(), hour, minute, 0)
   );
   let cutoff = cutoffToday;
   if (kstNow.getTime() >= cutoffToday.getTime()) {
@@ -28,15 +38,15 @@ function formatRemaining(ms) {
   return `${h}:${m}:${s}`;
 }
 
-export default function ShippingCutoffTimer() {
+export default function ShippingCutoffTimer({ cutoffTime = DEFAULT_CUTOFF_TIME }) {
   const [remainingMs, setRemainingMs] = useState(null);
 
   useEffect(() => {
-    const tick = () => setRemainingMs(msUntilNextCutoff(new Date()));
+    const tick = () => setRemainingMs(msUntilNextCutoff(new Date(), cutoffTime));
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [cutoffTime]);
 
   if (remainingMs === null) return null;
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "../../CartProvider";
 import { getDiscount } from "@/lib/pricing";
+import { sameDayShippingNotice } from "@/lib/shippingNotice";
 
 export default function ProductOrderPanel({ product }) {
   const router = useRouter();
@@ -91,6 +92,9 @@ export default function ProductOrderPanel({ product }) {
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--muted)" }}>
         <span>배송비</span>
         <span>{shippingFee ? `${shippingFee.toLocaleString()}원` : "무료"}</span>
+      </div>
+      <div style={{ fontSize: 12, color: "var(--muted)", marginTop: -4 }}>
+        {sameDayShippingNotice(product.shippingCutoff)}
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: 15, fontWeight: 800 }}>

@@ -17,7 +17,7 @@ import ShippingCutoffTimer from "../../ShippingCutoffTimer";
 import TrustGuaranteeBlock from "../../TrustGuaranteeBlock";
 import { getDiscount } from "@/lib/pricing";
 import { getReviews } from "@/lib/reviews";
-import { ISLAND_SHIPPING_NOTICE, SAME_DAY_SHIPPING_NOTICE } from "@/lib/shippingNotice";
+import { ISLAND_SHIPPING_NOTICE, sameDayShippingNotice } from "@/lib/shippingNotice";
 
 export const revalidate = 60;
 
@@ -124,7 +124,7 @@ export default async function ProductPage({ params }) {
         <span className="badge" style={{ borderColor: s.border, color: s.fg }}>{product.status}</span>
       </div>
 
-      <ShippingCutoffTimer />
+      <ShippingCutoffTimer cutoffTime={product.shippingCutoff} />
 
       <ProductTestimonials product={product} />
 
@@ -134,7 +134,7 @@ export default async function ProductPage({ params }) {
 
       <OptionList options={product.options} />
 
-      <TrustGuaranteeBlock />
+      <TrustGuaranteeBlock cutoffTime={product.shippingCutoff} />
 
       {description && (
         <div
@@ -161,7 +161,7 @@ export default async function ProductPage({ params }) {
       >
         <div style={{ fontWeight: 800, marginBottom: 4 }}>배송 안내</div>
         <div style={{ color: "var(--muted)" }}>
-          <div>{SAME_DAY_SHIPPING_NOTICE}</div>
+          <div>{sameDayShippingNotice(product.shippingCutoff)}</div>
           <div style={{ marginTop: 4 }}>
             {ISLAND_SHIPPING_NOTICE} 안내된 발송 예정일보다 3일 이상 지연되면 취소·전액 환불이 가능해요.
           </div>

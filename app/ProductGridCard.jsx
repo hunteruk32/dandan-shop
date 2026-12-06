@@ -61,6 +61,11 @@ export default function ProductGridCard({ product, rank }) {
         <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}>
           배송비 {product.shippingFee ? `${product.shippingFee.toLocaleString()}원` : "무료"}
         </div>
+        {product.shippingCutoff ? (
+          <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>
+            {product.shippingCutoff} 마감 · 당일 발송
+          </div>
+        ) : null}
       </div>
     </Link>
   );

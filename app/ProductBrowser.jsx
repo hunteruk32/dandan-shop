@@ -10,8 +10,8 @@ import ProductGridCard from "./ProductGridCard";
 const STATUS_OPTIONS = ["주문가능", "품절"];
 
 const SORT_OPTIONS = [
-  { value: "latest", label: "최신순" },
   { value: "salesDesc", label: "판매량 많은순" },
+  { value: "latest", label: "최신순" },
   { value: "priceAsc", label: "낮은 가격순" },
   { value: "priceDesc", label: "높은 가격순" },
   { value: "name", label: "이름순" },
@@ -36,7 +36,7 @@ export default function ProductBrowser({ products }) {
   const searchParams = useSearchParams();
   const [activeCategory, setActiveCategory] = useState("전체");
   const [activeStatus, setActiveStatus] = useState("전체");
-  const [sortBy, setSortBy] = useState("latest");
+  const [sortBy, setSortBy] = useState("salesDesc");
   const [keyword, setKeyword] = useState("");
 
   useEffect(() => {

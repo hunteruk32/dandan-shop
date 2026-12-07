@@ -35,20 +35,14 @@ export default async function SiteHeader({ presentCategories }) {
           <CartLink dark={false} />
         </div>
       </div>
-      <div className="site-header-search" style={{ display: "flex", gap: 10, alignItems: "center" }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <HeaderSearch />
-        </div>
-        <Link href="/mypage" className="mobile-only" style={{ fontSize: 12.5, fontWeight: 700, color: "var(--ink)", whiteSpace: "nowrap", flexShrink: 0 }}>
-          마이페이지
-        </Link>
+      <div className="site-header-search">
+        <HeaderSearch />
       </div>
       <nav className="site-nav">
         <Link href="/">전체 카테고리</Link>
         {categories.map((c) => (
           <Link key={c} href={`/?category=${encodeURIComponent(c)}#products`}>{c}</Link>
         ))}
-        <Link href="/mypage" style={{ marginLeft: "auto", color: "var(--muted)" }}>마이페이지</Link>
       </nav>
     </div>
   );

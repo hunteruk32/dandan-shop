@@ -5,6 +5,7 @@ import { verifySessionToken, normalizePhone, SESSION_COOKIE, getMembers } from "
 import { REWARD_USE_THRESHOLD } from "@/lib/rewardPoints";
 import ReservationSearch from "../reservations/ReservationSearch";
 import ChangePasswordForm from "./ChangePasswordForm";
+import LogoutButton from "./LogoutButton";
 import SiteHeader from "../SiteHeader";
 import PageTitleRow from "../PageTitleRow";
 
@@ -39,7 +40,10 @@ export default async function MyPage() {
         <PageTitleRow title="마이페이지" />
 
         <div className="card" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4, marginBottom: 20 }}>
-          <div style={{ fontSize: 13, color: "var(--muted)" }}>{myPhone}</div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+            <div style={{ fontSize: 13, color: "var(--muted)" }}>{myPhone}</div>
+            <LogoutButton />
+          </div>
           <div style={{ fontSize: 18, fontWeight: 800, color: "var(--ink)" }}>
             적립금 {rewardPoints.toLocaleString()}원
           </div>

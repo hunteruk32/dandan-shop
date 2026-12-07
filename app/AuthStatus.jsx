@@ -1,56 +1,34 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 
+// 로그인/마이페이지 진입점. 아이콘 하나로 간결하게 — 로그인 전이면 /login,
+// 로그인 후면 /mypage로 이동한다(적립금·로그아웃은 마이페이지 안에서 처리).
 export default function AuthStatus({ dark = true }) {
-  const router = useRouter();
   const [phone, setPhone] = useState(undefined); // undefined = loading
-  const [rewardPoints, setRewardPoints] = useState(0);
 
   useEffect(() => {
     fetch("/api/auth/me")
       .then((res) => res.json())
-      .then((data) => {
-        setPhone(data.phone);
-        setRewardPoints(data.rewardPoints || 0);
-      })
+      .then((data) => setPhone(data.phone))
       .catch(() => setPhone(null));
   }, []);
 
-  const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setPhone(null);
-    router.refresh();
-  };
+  if (phone === undefined) return null;
 
   const color = dark ? "var(--bg)" : "var(--ink)";
 
-  if (phone === undefined) return null;
-
-  if (!phone) {
-    return (
-      <Link href="/login" style={{ fontSize: 13, fontWeight: 700, color }}>
-        로그인
-      </Link>
-    );
-  }
-
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-      <span style={{ fontSize: 12, fontWeight: 700, color: dark ? color : "var(--ink)" }}>
-        적립금 {rewardPoints.toLocaleString()}원
-      </span>
-      <Link href="/mypage" style={{ fontSize: 13, fontWeight: 700, color }}>
-        마이페이지
-      </Link>
-      <button
-        onClick={logout}
-        style={{ fontSize: 13, fontWeight: 700, color, background: "none", border: "none", padding: 0, cursor: "pointer" }}
-      >
-        로그아웃
-      </button>
-    </div>
+    <Link
+      href={phone ? "/mypage" : "/login"}
+      aria-label={phone ? "마이페이지" : "로그인"}
+      style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 34, height: 34, color }}
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+      </svg>
+    </Link>
   );
 }

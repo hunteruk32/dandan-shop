@@ -21,9 +21,9 @@ export default function HeaderSearch() {
         type="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="상품 이름으로 검색"
+        placeholder="어떤 먹거리를 찾으세요?"
         className="input"
-        style={{ width: "100%" }}
+        style={{ width: "100%", padding: "14px 16px", fontSize: 15 }}
       />
     </form>
   );

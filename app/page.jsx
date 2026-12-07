@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getProducts, getProductSalesCounts, CATEGORIES, SUPPLIERS } from "@/lib/sheet";
+import { CATEGORY_IMAGE_PRODUCT_IDS } from "@/lib/catalog";
 import { getProductClickCounts } from "@/lib/analytics";
 import { toPublicProduct } from "@/lib/publicProduct";
 import { getRecentPublicReviews } from "@/lib/reviews";
@@ -81,6 +82,27 @@ export default async function HomePage() {
     if (b === "선물세트") return -1;
     return (categoryScores[b] || 0) - (categoryScores[a] || 0);
   });
+  // 카테고리 썸네일 — CATEGORY_IMAGE_PRODUCT_IDS에 지정해둔 상품이 있으면 그 사진을 쓰고,
+  // 없으면 해당 카테고리에서 인기(클릭+주문) 1위 상품의 사진으로 자동 대체한다.
+  const productsById = Object.fromEntries(products.map((p) => [p.id, p]));
+  const categoryImages = {};
+  const categoryImageScores = {};
+  for (const p of products) {
+    if (!p.image) continue;
+    const score = (clickCounts[p.id] || 0) + (p.salesCount || 0);
+    if (!(p.category in categoryImageScores) || score > categoryImageScores[p.category]) {
+      categoryImageScores[p.category] = score;
+      categoryImages[p.category] = p.image;
+    }
+  }
+  for (const [category, idOrPath] of Object.entries(CATEGORY_IMAGE_PRODUCT_IDS)) {
+    if (idOrPath.startsWith("/")) {
+      categoryImages[category] = idOrPath;
+      continue;
+    }
+    const picked = productsById[idOrPath];
+    if (picked?.image) categoryImages[category] = picked.image;
+  }
 
   return (
     <div>
@@ -148,7 +170,7 @@ export default async function HomePage() {
             <div className="section-head">
               <h2 className="section-title">카테고리별 둘러보기</h2>
             </div>
-            <CategoryQuickGrid categories={sortedCategories} />
+            <CategoryQuickGrid categories={sortedCategories} categoryImages={categoryImages} />
           </div>
         ) : null}
 

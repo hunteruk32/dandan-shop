@@ -14,8 +14,8 @@ export default function BestProducts({ products }) {
     <div style={{ marginTop: 24 }}>
       <div className="section-head">
         <div>
-          <h2 className="section-title">이번 주 베스트</h2>
-          <p className="section-sub">가장 많이 주문된 상품</p>
+          <h2 className="section-title">지금 가장 많이 담긴 상품</h2>
+          <p className="section-sub">실시간 주문 TOP</p>
         </div>
       </div>
       <div className="card-grid">

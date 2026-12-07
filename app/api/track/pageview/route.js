@@ -3,6 +3,7 @@ import { sql } from "@/lib/db";
 import { VISITOR_COOKIE, UTM_SOURCE_COOKIE } from "@/lib/constants";
 import { isValidProductId } from "@/lib/productId";
 import { detectDeviceType } from "@/lib/deviceType";
+import { isExcludedVisitorIp } from "@/lib/trafficFilter";
 
 function extractProductId(path) {
   const m = /^\/product\/([^/?#]+)/.exec(path || "");
@@ -16,6 +17,7 @@ export async function POST(req) {
     const body = await req.json();
     const path = String(body.path || "").slice(0, 500);
     if (!path) return Response.json({ ok: false }, { status: 400 });
+    if (isExcludedVisitorIp(headers())) return Response.json({ ok: true, skipped: true });
 
     const sessionId = cookies().get(VISITOR_COOKIE)?.value || null;
     const productId = extractProductId(path);

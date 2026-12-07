@@ -51,7 +51,7 @@ export default function ProductGridCard({ product, rank }) {
         </div>
         <div className="grid-card-price-row">
           <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
-            {discount ? <span style={{ fontWeight: 800, fontSize: 13, color: "var(--ink)" }}>{discount.rate}%</span> : null}
+            {discount ? <span style={{ fontWeight: 800, fontSize: 13, color: "var(--accent)" }}>{discount.rate}%</span> : null}
             <div className="price" style={{ margin: 0 }}>
               {startPrice.toLocaleString()}원{product.options.length > 1 ? "부터" : ""}
             </div>

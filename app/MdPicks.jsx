@@ -31,8 +31,8 @@ export default function MdPicks({ products }) {
     <div style={{ marginTop: 40 }}>
       <div className="section-head">
         <div>
-          <h2 className="section-title">단단상회 MD추천</h2>
-          <p className="section-sub">엄선한 추천 상품</p>
+          <h2 className="section-title">이번주 단단 PICK</h2>
+          <p className="section-sub">단단상회가 골라 소개하는 추천 상품.</p>
         </div>
         {picks.length > 4 && (
           <div style={{ display: "flex", gap: 6 }}>

@@ -2,8 +2,8 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
 
 :root {
-  --ink: #1D3A5F;
-  --bg: #F8F4E9;
+  --ink: #172B3B;
+  --bg: #F5F0E5;
   --bg-soft: #F8F9FA;
   --title: #111111;
   --text: #333333;
@@ -11,6 +11,7 @@
   --line: #EAEAEA;
   --star: #E4B84A;
   --error: #B3261E;
+  --accent: #E8A16D;
 }
 
 * { box-sizing: border-box; }

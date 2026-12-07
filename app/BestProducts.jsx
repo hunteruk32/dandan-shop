@@ -15,7 +15,7 @@ export default function BestProducts({ products }) {
       <div className="section-head">
         <div>
           <h2 className="section-title">이번 주 베스트</h2>
-          <p className="section-sub">가장 많이 주문된 상품</p>
+          <p className="section-sub">고객들이 많이 찾는 인기 상품.</p>
         </div>
       </div>
       <div className="card-grid">

@@ -184,7 +184,10 @@ export default async function HomePage() {
 
         <div id="products" style={{ marginTop: 40, scrollMarginTop: 90 }}>
           <div className="section-head">
-            <h2 className="section-title">지금 구매 가능한 상품</h2>
+            <div>
+              <h2 className="section-title">매일의 장보기</h2>
+              <p className="section-sub">일상에서 자주 찾는 식재료.</p>
+            </div>
             <div style={{ fontSize: 12, color: "var(--muted)" }}>전체 {products.length}개 상품</div>
           </div>
           <div style={{ marginBottom: 14 }}>

@@ -31,6 +31,9 @@ async function main() {
   // 모바일/PC 유입 분석용 — 기존 테이블에도 적용되도록 ALTER로 추가한다.
   await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS device_type TEXT`;
 
+  // 채널별 유입(스레드·오픈톡방 등) 분석용 — 방문 시 ?utm_source= 값을 그대로 저장한다.
+  await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS utm_source TEXT`;
+
   await sql`
     CREATE TABLE IF NOT EXISTS reviews (
       id BIGSERIAL PRIMARY KEY,

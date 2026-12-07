@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getInternalProducts, getOrders } from "@/lib/sheet";
-import { getSummary, getTimeSeries, getProductPerformance, getHourlyDistribution, getFunnel, getDeviceBreakdown, resolveRange, PERIODS } from "@/lib/analytics";
+import { getSummary, getTimeSeries, getProductPerformance, getHourlyDistribution, getFunnel, getDeviceBreakdown, getUtmBreakdown, resolveRange, PERIODS } from "@/lib/analytics";
 import { getEngagementSummary, getEngagementByPage, isGa4Configured } from "@/lib/ga4";
 import AdminLogoutButton from "../AdminLogoutButton";
 import CategoryFilterSelect from "./CategoryFilterSelect";
@@ -63,6 +63,39 @@ function DeviceBreakdownBar({ data }) {
         {rows.map((r) => (
           <div key={r.key} style={{ fontSize: 13 }}>
             <span style={{ fontWeight: 700 }}>{r.label}</span>{" "}
+            <span style={{ color: "var(--muted)" }}>
+              {r.count.toLocaleString()}회 · {r.pct.toFixed(1)}%
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const UTM_COLORS = ["var(--ink)", "#9B8F7A", "#C2B8A3", "#DCD3C0", "var(--line)"];
+const UTM_LABELS = { direct: "직접 유입(링크 출처 없음)" };
+
+function UtmBreakdownBar({ data }) {
+  const rows = data.map((r, i) => ({ ...r, color: UTM_COLORS[i % UTM_COLORS.length] }));
+  return (
+    <div>
+      <div style={{ display: "flex", height: 22, borderRadius: 6, overflow: "hidden", background: "#F6F4EE", marginBottom: 12 }}>
+        {rows.map((r, i) => (
+          <div
+            key={r.source}
+            style={{
+              width: `${Math.max(r.pct, r.pct > 0 ? 2 : 0)}%`,
+              background: r.color,
+              borderRight: i < rows.length - 1 ? "2px solid #fff" : "none",
+            }}
+          />
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+        {rows.map((r) => (
+          <div key={r.source} style={{ fontSize: 13 }}>
+            <span style={{ fontWeight: 700 }}>{UTM_LABELS[r.source] || r.source}</span>{" "}
             <span style={{ color: "var(--muted)" }}>
               {r.count.toLocaleString()}회 · {r.pct.toFixed(1)}%
             </span>
@@ -142,7 +175,7 @@ export default async function AdminDashboardPage({ searchParams }) {
   const to = searchParams?.to || "";
   const range = resolveRange(period, from, to);
 
-  const [summary, visitSeries, orderSeries, productPerf, hourly, funnel, deviceBreakdown, products, engagement, engagementByPage, orders] = await Promise.all([
+  const [summary, visitSeries, orderSeries, productPerf, hourly, funnel, deviceBreakdown, utmBreakdown, products, engagement, engagementByPage, orders] = await Promise.all([
     getSummary(range),
     getTimeSeries("pageview", period, range),
     getTimeSeries("order_item", period, range),
@@ -150,6 +183,7 @@ export default async function AdminDashboardPage({ searchParams }) {
     getHourlyDistribution(range),
     getFunnel(range),
     getDeviceBreakdown(range),
+    getUtmBreakdown(range),
     getInternalProducts(),
     getEngagementSummary(range),
     getEngagementByPage(range),
@@ -158,7 +192,22 @@ export default async function AdminDashboardPage({ searchParams }) {
 
   const productMap = new Map(products.map((p) => [p.id, { name: p.name, category: p.category }]));
   const presetPeriods = Object.entries(PERIODS).filter(([key]) => key !== "custom");
-  const recentOrders = groupOrdersById(orders).slice(0, 30);
+  const groupedOrders = groupOrdersById(orders);
+  const recentOrders = groupedOrders.slice(0, 30);
+
+  // 유입경로(utm_source)별 주문 수·매출 — 매입현황 시트 전체 기준(기간 선택과 무관하게 누적).
+  const orderUtmBreakdown = Array.from(
+    groupedOrders
+      .reduce((map, o) => {
+        const key = o.utmSource || "direct";
+        const entry = map.get(key) || { source: key, count: 0, revenue: 0 };
+        entry.count += 1;
+        entry.revenue += o.totalAmount;
+        map.set(key, entry);
+        return map;
+      }, new Map())
+      .values()
+  ).sort((a, b) => b.revenue - a.revenue);
 
   const categories = Array.from(new Set(products.map((p) => p.category).filter(Boolean))).sort();
   const selectedCategory = searchParams?.cat || "all";
@@ -308,6 +357,53 @@ export default async function AdminDashboardPage({ searchParams }) {
         ) : (
           <DeviceBreakdownBar data={deviceBreakdown} />
         )}
+      </div>
+
+      <div className="section-head">
+        <h2 className="section-title">채널별 유입</h2>
+        <div style={{ fontSize: 12, color: "var(--muted)" }}>
+          {range.label} · 공유 링크 ?utm_source= 기준 (예: 스레드 링크는 utm_source=threads, 오픈톡방 링크는 utm_source=kakao 식으로 붙여서 공유하면 구분돼요)
+        </div>
+      </div>
+      <div style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 4, padding: 16, marginBottom: 16 }}>
+        {utmBreakdown.length === 0 ? (
+          <div style={{ textAlign: "center", color: "var(--muted)", fontSize: 13, padding: 8 }}>이 기간에는 쌓인 데이터가 없어요.</div>
+        ) : (
+          <UtmBreakdownBar data={utmBreakdown} />
+        )}
+      </div>
+      <div style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 4, overflow: "hidden", marginBottom: 28 }}>
+        <div style={{ padding: "10px 14px", fontSize: 12, color: "var(--muted)", borderBottom: "1px solid var(--line)" }}>
+          유입경로별 주문·매출 (전체 기간 누적)
+        </div>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <thead>
+              <tr style={{ background: "#F6F4EE", textAlign: "left" }}>
+                <th style={{ padding: "10px 14px" }}>유입경로</th>
+                <th style={{ padding: "10px 14px", textAlign: "right" }}>주문수</th>
+                <th style={{ padding: "10px 14px", textAlign: "right" }}>매출</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orderUtmBreakdown.length === 0 ? (
+                <tr>
+                  <td colSpan={3} style={{ padding: 20, textAlign: "center", color: "var(--muted)" }}>
+                    주문이 아직 없어요.
+                  </td>
+                </tr>
+              ) : (
+                orderUtmBreakdown.map((row) => (
+                  <tr key={row.source} style={{ borderTop: "1px solid var(--line)" }}>
+                    <td style={{ padding: "10px 14px", fontWeight: 700 }}>{UTM_LABELS[row.source] || row.source}</td>
+                    <td style={{ padding: "10px 14px", textAlign: "right" }}>{row.count.toLocaleString()}건</td>
+                    <td style={{ padding: "10px 14px", textAlign: "right" }}>{row.revenue.toLocaleString()}원</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div className="section-head">

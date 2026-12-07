@@ -1,6 +1,6 @@
 import { cookies, headers } from "next/headers";
 import { sql } from "@/lib/db";
-import { VISITOR_COOKIE } from "@/lib/constants";
+import { VISITOR_COOKIE, UTM_SOURCE_COOKIE } from "@/lib/constants";
 import { isValidProductId } from "@/lib/productId";
 import { detectDeviceType } from "@/lib/deviceType";
 
@@ -20,10 +20,11 @@ export async function POST(req) {
     const sessionId = cookies().get(VISITOR_COOKIE)?.value || null;
     const productId = extractProductId(path);
     const deviceType = detectDeviceType(headers().get("user-agent"));
+    const utmSource = cookies().get(UTM_SOURCE_COOKIE)?.value || null;
 
     await sql`
-      INSERT INTO events (event_type, path, product_id, session_id, device_type)
-      VALUES ('pageview', ${path}, ${productId}, ${sessionId}, ${deviceType})
+      INSERT INTO events (event_type, path, product_id, session_id, device_type, utm_source)
+      VALUES ('pageview', ${path}, ${productId}, ${sessionId}, ${deviceType}, ${utmSource})
     `;
     return Response.json({ ok: true });
   } catch {

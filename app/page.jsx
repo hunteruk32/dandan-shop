@@ -81,6 +81,17 @@ export default async function HomePage() {
     if (b === "선물세트") return -1;
     return (categoryScores[b] || 0) - (categoryScores[a] || 0);
   });
+  // 카테고리 썸네일 — 해당 카테고리에서 인기(클릭+주문) 1위 상품의 사진을 대표 이미지로 쓴다.
+  const categoryImages = {};
+  const categoryImageScores = {};
+  for (const p of products) {
+    if (!p.image) continue;
+    const score = (clickCounts[p.id] || 0) + (p.salesCount || 0);
+    if (!(p.category in categoryImageScores) || score > categoryImageScores[p.category]) {
+      categoryImageScores[p.category] = score;
+      categoryImages[p.category] = p.image;
+    }
+  }
 
   return (
     <div>
@@ -148,7 +159,7 @@ export default async function HomePage() {
             <div className="section-head">
               <h2 className="section-title">카테고리별 둘러보기</h2>
             </div>
-            <CategoryQuickGrid categories={sortedCategories} />
+            <CategoryQuickGrid categories={sortedCategories} categoryImages={categoryImages} />
           </div>
         ) : null}
 

@@ -22,10 +22,19 @@ export async function POST(req) {
     const deviceType = detectDeviceType(headers().get("user-agent"));
     const utmSource = cookies().get(UTM_SOURCE_COOKIE)?.value || null;
 
-    await sql`
-      INSERT INTO events (event_type, path, product_id, session_id, device_type, utm_source)
-      VALUES ('pageview', ${path}, ${productId}, ${sessionId}, ${deviceType}, ${utmSource})
-    `;
+    try {
+      await sql`
+        INSERT INTO events (event_type, path, product_id, session_id, device_type, utm_source)
+        VALUES ('pageview', ${path}, ${productId}, ${sessionId}, ${deviceType}, ${utmSource})
+      `;
+    } catch {
+      // utm_source 컬럼을 아직 안 만든 배포 직후(/api/admin/setup-db 실행 전)에도
+      // 핵심 지표인 방문 집계 자체는 끊기면 안 되므로, 그 컬럼 없이 다시 시도한다.
+      await sql`
+        INSERT INTO events (event_type, path, product_id, session_id, device_type)
+        VALUES ('pageview', ${path}, ${productId}, ${sessionId}, ${deviceType})
+      `;
+    }
     return Response.json({ ok: true });
   } catch {
     // 트래킹 실패는 사용자 경험에 영향을 주면 안 되므로 조용히 무시

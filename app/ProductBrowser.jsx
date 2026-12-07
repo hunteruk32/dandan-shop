@@ -20,7 +20,12 @@ const SORT_OPTIONS = [
 export default function ProductBrowser({ products }) {
   const categories = useMemo(() => {
     const present = new Set(products.map((p) => p.category));
-    return CATEGORIES.filter((c) => present.has(c));
+    // 선물세트는 다른 카테고리보다 항상 뒤에 둔다(헤더/홈 카테고리별 둘러보기와 동일한 규칙).
+    return CATEGORIES.filter((c) => present.has(c)).sort((a, b) => {
+      if (a === "선물세트") return 1;
+      if (b === "선물세트") return -1;
+      return 0;
+    });
   }, [products]);
 
   const statuses = useMemo(() => {

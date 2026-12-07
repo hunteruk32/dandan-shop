@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getProducts, getProductSalesCounts, CATEGORIES, SUPPLIERS } from "@/lib/sheet";
+import { getProductClickCounts } from "@/lib/analytics";
 import { toPublicProduct } from "@/lib/publicProduct";
 import { getRecentPublicReviews } from "@/lib/reviews";
 import ProductBrowser from "./ProductBrowser";
@@ -52,10 +53,11 @@ const ORGANIZATION_JSON_LD = {
 };
 
 export default async function HomePage() {
-  const [rawProducts, salesCounts, recentReviews] = await Promise.all([
+  const [rawProducts, salesCounts, recentReviews, clickCounts] = await Promise.all([
     getProducts(),
     getProductSalesCounts(),
     getRecentPublicReviews(24).catch(() => []),
+    getProductClickCounts(),
   ]);
   // 목록 RSC payload도 손님용 객체만 담는다. 설명은 카드에서 안 쓰므로 비운다.
   // 시즌종료 상품은 구매가 안 되니 홈페이지 목록에서 아예 뺀다(상품 상세 직접 링크는
@@ -68,6 +70,17 @@ export default async function HomePage() {
       salesCount: salesCounts[p.name] || 0,
     }));
   const presentCategories = CATEGORIES.filter((c) => products.some((p) => p.category === c));
+  // 클릭수(DB 조회수) + 주문수(구매 수량) 합산 내림차순. 단, 선물세트는 인기와 무관하게 항상 맨 뒤.
+  const categoryScores = {};
+  for (const p of products) {
+    const score = (clickCounts[p.id] || 0) + (p.salesCount || 0);
+    categoryScores[p.category] = (categoryScores[p.category] || 0) + score;
+  }
+  const sortedCategories = [...presentCategories].sort((a, b) => {
+    if (a === "선물세트") return 1;
+    if (b === "선물세트") return -1;
+    return (categoryScores[b] || 0) - (categoryScores[a] || 0);
+  });
 
   return (
     <div>
@@ -135,7 +148,7 @@ export default async function HomePage() {
             <div className="section-head">
               <h2 className="section-title">카테고리별 둘러보기</h2>
             </div>
-            <CategoryQuickGrid categories={presentCategories} />
+            <CategoryQuickGrid categories={sortedCategories} />
           </div>
         ) : null}
 

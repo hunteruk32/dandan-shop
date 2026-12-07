@@ -162,10 +162,36 @@ export default async function AdminDashboardPage({ searchParams }) {
 
   const categories = Array.from(new Set(products.map((p) => p.category).filter(Boolean))).sort();
   const selectedCategory = searchParams?.cat || "all";
-  const filteredProductPerf =
+
+  const SORT_FIELD_LABELS = {
+    purchaseQty: "구매수",
+    clickCount: "클릭수",
+    sellThroughRate: "판매율",
+    revenue: "매출",
+  };
+  const sortField = SORT_FIELD_LABELS[searchParams?.sort] ? searchParams.sort : "clickCount";
+  const sortDir = searchParams?.dir === "asc" ? "asc" : "desc";
+  function sortHref(field) {
+    const nextDir = sortField === field && sortDir === "desc" ? "asc" : "desc";
+    const params = new URLSearchParams();
+    params.set("period", period);
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    if (selectedCategory !== "all") params.set("cat", selectedCategory);
+    params.set("sort", field);
+    params.set("dir", nextDir);
+    return `/admin?${params.toString()}`;
+  }
+  function sortArrow(field) {
+    if (sortField !== field) return "";
+    return sortDir === "asc" ? " ▲" : " ▼";
+  }
+
+  const filteredProductPerf = (
     selectedCategory === "all"
-      ? productPerf
-      : productPerf.filter((row) => productMap.get(row.productId)?.category === selectedCategory);
+      ? [...productPerf]
+      : productPerf.filter((row) => productMap.get(row.productId)?.category === selectedCategory)
+  ).sort((a, b) => (sortDir === "asc" ? a[sortField] - b[sortField] : b[sortField] - a[sortField]));
 
   return (
     <div className="wrap" style={{ maxWidth: 1100 }}>
@@ -295,7 +321,9 @@ export default async function AdminDashboardPage({ searchParams }) {
       <div className="section-head">
         <h2 className="section-title">상품별 성과</h2>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ fontSize: 12, color: "var(--muted)" }}>{range.label} · 조회수(클릭수) 많은 순</div>
+          <div style={{ fontSize: 12, color: "var(--muted)" }}>
+            {range.label} · {SORT_FIELD_LABELS[sortField]} {sortDir === "asc" ? "낮은" : "높은"} 순
+          </div>
           <CategoryFilterSelect categories={categories} value={selectedCategory} period={period} from={from} to={to} />
         </div>
       </div>
@@ -306,10 +334,18 @@ export default async function AdminDashboardPage({ searchParams }) {
               <tr style={{ background: "#F6F4EE", textAlign: "left" }}>
                 <th style={{ padding: "10px 14px" }}>상품</th>
                 <th style={{ padding: "10px 14px" }}>카테고리</th>
-                <th style={{ padding: "10px 14px", textAlign: "right" }}>구매수</th>
-                <th style={{ padding: "10px 14px", textAlign: "right" }}>클릭수</th>
-                <th style={{ padding: "10px 14px", textAlign: "right" }}>판매율</th>
-                <th style={{ padding: "10px 14px", textAlign: "right" }}>매출</th>
+                <th style={{ padding: "10px 14px", textAlign: "right" }}>
+                  <Link href={sortHref("purchaseQty")} style={{ color: "inherit", whiteSpace: "nowrap" }}>구매수{sortArrow("purchaseQty")}</Link>
+                </th>
+                <th style={{ padding: "10px 14px", textAlign: "right" }}>
+                  <Link href={sortHref("clickCount")} style={{ color: "inherit", whiteSpace: "nowrap" }}>클릭수{sortArrow("clickCount")}</Link>
+                </th>
+                <th style={{ padding: "10px 14px", textAlign: "right" }}>
+                  <Link href={sortHref("sellThroughRate")} style={{ color: "inherit", whiteSpace: "nowrap" }}>판매율{sortArrow("sellThroughRate")}</Link>
+                </th>
+                <th style={{ padding: "10px 14px", textAlign: "right" }}>
+                  <Link href={sortHref("revenue")} style={{ color: "inherit", whiteSpace: "nowrap" }}>매출{sortArrow("revenue")}</Link>
+                </th>
               </tr>
             </thead>
             <tbody>

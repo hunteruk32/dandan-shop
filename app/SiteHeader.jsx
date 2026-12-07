@@ -13,7 +13,13 @@ async function getDefaultCategories() {
 // 홈페이지처럼 이미 상품 목록을 갖고 있는 페이지는 presentCategories를 넘겨서
 // 구글시트를 두 번 읽지 않게 하고, 그 외 페이지는 이 컴포넌트가 알아서 가져온다.
 export default async function SiteHeader({ presentCategories }) {
-  const categories = presentCategories ?? (await getDefaultCategories());
+  const rawCategories = presentCategories ?? (await getDefaultCategories());
+  // 선물세트는 인기와 무관하게 메뉴 맨 뒤로 보낸다(홈 "카테고리별 둘러보기"와 동일한 규칙).
+  const categories = [...rawCategories].sort((a, b) => {
+    if (a === "선물세트") return 1;
+    if (b === "선물세트") return -1;
+    return 0;
+  });
 
   return (
     <div className="site-header">

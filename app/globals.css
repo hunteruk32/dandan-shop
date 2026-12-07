@@ -457,6 +457,22 @@ a { color: inherit; text-decoration: none; }
   background: var(--line);
 }
 
+.grid-card-thumb.is-sold-out {
+  filter: blur(4px) grayscale(40%);
+}
+
+.grid-card-thumb-soldout-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
 .grid-card-body {
   padding: 12px;
 }

@@ -8,14 +8,21 @@ export default function ProductGridCard({ product, rank }) {
   const startPrice = startOption ? startOption.price : product.price;
   const startListPrice = startOption ? startOption.listPrice : product.listPrice;
   const discount = getDiscount(startListPrice, startPrice);
+  const isSoldOut = product.status === "품절";
   return (
     <Link href={`/product/${product.id}`} className="grid-card">
       <div style={{ position: "relative" }}>
         {product.image ? (
-          <img className="grid-card-thumb" src={product.image} alt={product.name} loading="lazy" />
+          <img
+            className={`grid-card-thumb${isSoldOut ? " is-sold-out" : ""}`}
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+          />
         ) : (
-          <div className="grid-card-thumb" />
+          <div className={`grid-card-thumb${isSoldOut ? " is-sold-out" : ""}`} />
         )}
+        {isSoldOut ? <div className="grid-card-thumb-soldout-label">품절</div> : null}
         {rank ? (
           <span
             className="badge"

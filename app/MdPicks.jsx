@@ -31,7 +31,7 @@ export default function MdPicks({ products }) {
     <div style={{ marginTop: 40 }}>
       <div className="section-head">
         <div>
-          <h2 className="section-title">이번 주 단단 픽</h2>
+          <h2 className="section-title">이번주 단단 PICK</h2>
           <p className="section-sub">단단상회가 골라 소개하는 추천 상품.</p>
         </div>
         {picks.length > 4 && (

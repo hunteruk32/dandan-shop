@@ -27,11 +27,8 @@ export default async function SiteHeader({ presentCategories }) {
         오전 8시 30분 이전 주문 시 당일 산지 발송 · 거품 없는 직거래가
       </div>
       <div className="site-header-bar">
-        <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div className="seal" style={{ width: 38, height: 38 }}>
-            <img src="/brand-icon.png" alt="단단상회" />
-          </div>
-          <div className="serif" style={{ fontSize: 18, fontWeight: 800, color: "var(--ink)" }}>단단상회</div>
+        <Link href="/" style={{ display: "flex", alignItems: "center" }}>
+          <img src="/logo-awning.png" alt="단단상회" style={{ height: 40, width: "auto" }} />
         </Link>
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 14, flexShrink: 0 }}>
           <AuthStatus dark={false} />

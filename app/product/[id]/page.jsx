@@ -44,7 +44,7 @@ export async function generateMetadata({ params }) {
   if (!product) return {};
 
   const plain = plainDescription(product.description);
-  const description = plain ? plain.slice(0, 100) : `${product.name} — 단단상회 산지 직송 도소매`;
+  const description = plain ? plain.slice(0, 100) : `${product.name} — 단단상회 산지직송 식재료`;
 
   return {
     title: `${product.name} | 단단상회`,

@@ -232,8 +232,21 @@ export default async function AdminDashboardPage({ searchParams }) {
     return `/admin?${params.toString()}`;
   }
   function sortArrow(field) {
-    if (sortField !== field) return "";
+    if (sortField !== field) return " ⇅";
     return sortDir === "asc" ? " ▲" : " ▼";
+  }
+  // 전역 CSS(a{text-decoration:none})에 묻히지 않게, 정렬 가능한 열 제목은 점선 밑줄로
+  // 눌러볼 수 있다는 걸 드러낸다. 현재 정렬 기준인 열은 진하게 강조한다.
+  function sortHeaderStyle(field) {
+    const active = sortField === field;
+    return {
+      color: active ? "var(--ink)" : "var(--muted)",
+      fontWeight: active ? 800 : 600,
+      textDecoration: "underline",
+      textDecorationStyle: "dotted",
+      textUnderlineOffset: 3,
+      whiteSpace: "nowrap",
+    };
   }
 
   const filteredProductPerf = (
@@ -431,16 +444,16 @@ export default async function AdminDashboardPage({ searchParams }) {
                 <th style={{ padding: "10px 14px" }}>상품</th>
                 <th style={{ padding: "10px 14px" }}>카테고리</th>
                 <th style={{ padding: "10px 14px", textAlign: "right" }}>
-                  <Link href={sortHref("purchaseQty")} style={{ color: "inherit", whiteSpace: "nowrap" }}>구매수{sortArrow("purchaseQty")}</Link>
+                  <Link href={sortHref("purchaseQty")} style={sortHeaderStyle("purchaseQty")}>구매수{sortArrow("purchaseQty")}</Link>
                 </th>
                 <th style={{ padding: "10px 14px", textAlign: "right" }}>
-                  <Link href={sortHref("clickCount")} style={{ color: "inherit", whiteSpace: "nowrap" }}>클릭수{sortArrow("clickCount")}</Link>
+                  <Link href={sortHref("clickCount")} style={sortHeaderStyle("clickCount")}>클릭수{sortArrow("clickCount")}</Link>
                 </th>
                 <th style={{ padding: "10px 14px", textAlign: "right" }}>
-                  <Link href={sortHref("sellThroughRate")} style={{ color: "inherit", whiteSpace: "nowrap" }}>판매율{sortArrow("sellThroughRate")}</Link>
+                  <Link href={sortHref("sellThroughRate")} style={sortHeaderStyle("sellThroughRate")}>판매율{sortArrow("sellThroughRate")}</Link>
                 </th>
                 <th style={{ padding: "10px 14px", textAlign: "right" }}>
-                  <Link href={sortHref("revenue")} style={{ color: "inherit", whiteSpace: "nowrap" }}>매출{sortArrow("revenue")}</Link>
+                  <Link href={sortHref("revenue")} style={sortHeaderStyle("revenue")}>매출{sortArrow("revenue")}</Link>
                 </th>
               </tr>
             </thead>

@@ -24,7 +24,7 @@ export default async function SiteHeader({ presentCategories }) {
   return (
     <div className="site-header">
       <div className="site-top-banner">
-        오전 8시 30분 이전 주문 시 당일 산지 발송 · 거품 없는 직거래가
+        단단하게 고르고 다정하게 건네는 제철 상회
       </div>
       <div className="site-header-bar">
         <Link href="/" style={{ display: "flex", alignItems: "center" }}>

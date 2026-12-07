@@ -192,10 +192,16 @@ export default async function AdminDashboardPage({ searchParams }) {
 
   const productMap = new Map(products.map((p) => [p.id, { name: p.name, category: p.category }]));
   const presetPeriods = Object.entries(PERIODS).filter(([key]) => key !== "custom");
-  const groupedOrders = groupOrdersById(orders);
+  // 매입현황 시트의 "주문일시"를 기준으로, 상단에서 고른 기간(range)에 맞게 주문도 같이 거른다
+  // — "최근 주문"·"유입경로별 주문·매출" 모두 다른 지표들과 같은 기간 기준으로 보이게 한다.
+  const rangeFilteredOrders = orders.filter((o) => {
+    const orderedAt = new Date(o.orderedAt);
+    return !isNaN(orderedAt) && orderedAt >= range.startDate && orderedAt < range.endDate;
+  });
+  const groupedOrders = groupOrdersById(rangeFilteredOrders);
   const recentOrders = groupedOrders.slice(0, 30);
 
-  // 유입경로(utm_source)별 주문 수·매출 — 매입현황 시트 전체 기준(기간 선택과 무관하게 누적).
+  // 유입경로(utm_source)별 주문 수·매출 — 위와 같은 기간(range) 기준.
   const orderUtmBreakdown = Array.from(
     groupedOrders
       .reduce((map, o) => {
@@ -387,7 +393,7 @@ export default async function AdminDashboardPage({ searchParams }) {
       </div>
       <div style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 4, overflow: "hidden", marginBottom: 28 }}>
         <div style={{ padding: "10px 14px", fontSize: 12, color: "var(--muted)", borderBottom: "1px solid var(--line)" }}>
-          유입경로별 주문·매출 (전체 기간 누적)
+          유입경로별 주문·매출 ({range.label})
         </div>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
@@ -486,7 +492,7 @@ export default async function AdminDashboardPage({ searchParams }) {
 
       <div className="section-head">
         <h2 className="section-title">최근 주문</h2>
-        <div style={{ fontSize: 12, color: "var(--muted)" }}>최신 {recentOrders.length}건 · 유입경로(첫 방문 utm_source) 포함</div>
+        <div style={{ fontSize: 12, color: "var(--muted)" }}>{range.label} · 최신 {recentOrders.length}건 · 유입경로(첫 방문 utm_source) 포함</div>
       </div>
       <div style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 4, overflow: "hidden", marginBottom: 40 }}>
         <div style={{ overflowX: "auto" }}>

@@ -178,7 +178,8 @@ export default async function AdminDashboardPage({ searchParams }) {
   const period = PERIODS[searchParams?.period] ? searchParams.period : "day";
   const from = searchParams?.from || "";
   const to = searchParams?.to || "";
-  const range = resolveRange(period, from, to);
+  const range = resolveRange(period, from, to, searchParams?.offset);
+  const offset = range.offset;
 
   const [summary, visitSeries, orderSeries, revenueSeries, productPerf, hourly, funnel, deviceBreakdown, utmBreakdown, products, engagement, engagementByPage, orders] = await Promise.all([
     getSummary(range),
@@ -238,6 +239,7 @@ export default async function AdminDashboardPage({ searchParams }) {
     params.set("period", period);
     if (from) params.set("from", from);
     if (to) params.set("to", to);
+    if (offset > 0) params.set("offset", String(offset));
     if (selectedCategory !== "all") params.set("cat", selectedCategory);
     params.set("sort", field);
     params.set("dir", nextDir);
@@ -354,8 +356,27 @@ export default async function AdminDashboardPage({ searchParams }) {
         </div>
       </div>
 
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, fontSize: 13 }}>
+        {period !== "custom" && (
+          <a href={`/admin?period=${period}&offset=${offset + 1}`} className="tab" style={{ fontSize: 12, padding: "6px 12px" }}>
+            ◀ {PERIODS[period].prev}
+          </a>
+        )}
+        <span style={{ fontWeight: 700 }}>{range.label}</span>
+        {period !== "custom" && offset > 0 && (
+          <>
+            <a href={`/admin?period=${period}&offset=${offset - 1}`} className="tab" style={{ fontSize: 12, padding: "6px 12px" }}>
+              다음 ▶
+            </a>
+            <a href={`/admin?period=${period}`} className="tab" style={{ fontSize: 12, padding: "6px 12px" }}>
+              {PERIODS[period].current}로
+            </a>
+          </>
+        )}
+      </div>
+
       <div style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 4, padding: 16, marginBottom: 12 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", marginBottom: 8 }}>방문수 (페이지뷰) · {range.label}</div>
+        <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", marginBottom: 8 }}>방문수 (페이지뷰)</div>
         <BarChart data={visitSeries} labelKey="bucket" valueKey="count" />
       </div>
 
@@ -450,7 +471,7 @@ export default async function AdminDashboardPage({ searchParams }) {
           <div style={{ fontSize: 12, color: "var(--muted)" }}>
             {range.label} · {SORT_FIELD_LABELS[sortField]} {sortDir === "asc" ? "낮은" : "높은"} 순
           </div>
-          <CategoryFilterSelect categories={categories} value={selectedCategory} period={period} from={from} to={to} />
+          <CategoryFilterSelect categories={categories} value={selectedCategory} period={period} from={from} to={to} offset={offset} />
         </div>
       </div>
       <div style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 4, overflow: "hidden", marginBottom: 40 }}>

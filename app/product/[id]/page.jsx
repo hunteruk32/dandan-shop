@@ -144,13 +144,6 @@ export default async function ProductPage({ params }) {
 
       <TrustGuaranteeBlock cutoffTime={product.shippingCutoff} />
 
-      {description && (
-        <div
-          className="desc"
-          dangerouslySetInnerHTML={{ __html: description.replace(/\n/g, "<br>") }}
-        />
-      )}
-
       {extras?.blocks?.length ? (
         <DetailBlocks blocks={extras.blocks} name={product.name} />
       ) : product.detailImage && (
@@ -164,7 +157,18 @@ export default async function ProductPage({ params }) {
 
       {extras?.steps?.length ? <DetailSteps steps={extras.steps} /> : null}
 
-      <ProductCommonInfo product={product} extras={extras} />
+      {description && (
+        <section aria-label="상품 안내" style={{ marginTop: 20 }}>
+          <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 6 }}>상품 안내</div>
+          <div
+            className="desc"
+            style={{ fontSize: 12, lineHeight: 1.6, marginTop: 0 }}
+            dangerouslySetInnerHTML={{ __html: description.replace(/\n/g, "<br>") }}
+          />
+        </section>
+      )}
+
+      <ProductCommonInfo product={product} extras={extras} imageHasNotice={/gosi/i.test(product.detailImage || "")} />
 
       <Suspense fallback={null}>
         <ReviewSection key={product.id} productId={product.id} initial={reviewData} />

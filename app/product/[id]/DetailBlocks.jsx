@@ -43,7 +43,7 @@ export default function DetailBlocks({ blocks, name, detailImage }) {
             style={{ ...style, ...(b.width ? { width: b.width, margin: "0 auto" } : null) }}
           />
         ) : (
-          <ZoomableImage key={i} src={b.src} alt={`${name} 상세설명 ${i + 1}`} style={style} />
+          <ZoomableImage key={i} src={b.src} alt={`${name} 상세설명 ${i + 1}`} style={b.width ? { ...style, width: b.width, margin: "0 auto" } : style} />
         )
       )}
     </div>

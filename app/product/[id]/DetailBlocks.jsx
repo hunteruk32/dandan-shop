@@ -27,6 +27,12 @@ export default function DetailBlocks({ blocks, name, detailImage }) {
               </div>
             ) : null}
           </section>
+        ) : b.type === "heading" ? (
+          <section key={i} style={{ padding: "28px 20px 14px", textAlign: "center" }}>
+            {b.eyebrow ? <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 6 }}>{b.eyebrow}</div> : null}
+            <h3 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>{b.title}</h3>
+            {b.sub ? <p style={{ fontSize: 13, lineHeight: 1.6, margin: "8px 0 0", color: "var(--muted)" }}>{b.sub}</p> : null}
+          </section>
         ) : b.type === "detail" ? (
           detailImage ? <ZoomableImage key={i} src={detailImage} alt={`${name} 상세설명`} style={style} /> : null
         ) : b.type === "video" ? (

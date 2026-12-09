@@ -151,8 +151,6 @@ export default async function ProductPage({ params }) {
         />
       )}
 
-      {extras?.steps?.length ? <DetailSteps steps={extras.steps} /> : null}
-
       {extras?.blocks?.length ? (
         <DetailBlocks blocks={extras.blocks} name={product.name} />
       ) : product.detailImage && (
@@ -163,6 +161,8 @@ export default async function ProductPage({ params }) {
         />
       )}
 
+
+      {extras?.steps?.length ? <DetailSteps steps={extras.steps} /> : null}
 
       <ProductCommonInfo product={product} extras={extras} />
 

@@ -1,4 +1,7 @@
+"use client";
+
 import { getDiscount } from "@/lib/pricing";
+import { usePurchase } from "./PurchaseProvider";
 
 // 옵션 이름 앞의 "대A", "소B" 같은 크기+등급 표기를 읽는다.
 const GRADE_RE = /^(대|소)([A-Z])(?![A-Za-z])/;
@@ -29,11 +32,46 @@ function OptionName({ name }) {
   );
 }
 
-function OptionRow({ o }) {
+// 옵션 한 줄 — 눌러서 선택한다. 선택한 옵션은 주문 패널·하단 고정 바와 공유된다.
+function OptionRow({ o, index }) {
+  const { optionIndex, setOptionIndex } = usePurchase();
+  const selected = Number(optionIndex) === index;
   const d = getDiscount(o.listPrice, o.price);
   return (
-    <div className="card" style={{ justifyContent: "space-between", padding: "10px 14px" }}>
-      <OptionName name={o.name} />
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={() => setOptionIndex(index)}
+      className="card"
+      style={{
+        justifyContent: "space-between",
+        alignItems: "center",
+        padding: "10px 14px",
+        width: "100%",
+        textAlign: "left",
+        font: "inherit",
+        color: "inherit",
+        cursor: "pointer",
+        border: selected ? "2px solid var(--ink)" : "1px solid var(--line)",
+        background: selected ? "var(--bg-soft)" : "#fff",
+      }}
+    >
+      <span style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+        <span
+          aria-hidden="true"
+          style={{
+            width: 14,
+            height: 14,
+            borderRadius: "50%",
+            flexShrink: 0,
+            border: "2px solid var(--ink)",
+            background: selected ? "var(--ink)" : "#fff",
+            boxShadow: selected ? "inset 0 0 0 2px #fff" : "none",
+          }}
+        />
+        <OptionName name={o.name} />
+      </span>
       <span style={{ display: "flex", alignItems: "baseline", gap: 6, flexShrink: 0 }}>
         {d ? (
           <span style={{ fontSize: 11, color: "var(--muted)", textDecoration: "line-through" }}>
@@ -43,7 +81,7 @@ function OptionRow({ o }) {
         {d ? <span style={{ fontSize: 12, fontWeight: 800, color: "var(--ink)" }}>{d.rate}%</span> : null}
         <span style={{ fontWeight: 700, fontSize: 14 }}>{o.price.toLocaleString()}원</span>
       </span>
-    </div>
+    </button>
   );
 }
 
@@ -74,9 +112,9 @@ export default function OptionList({ options }) {
   // 등급 표기가 없는 상품은 예전처럼 한 줄 목록.
   if (!graded) {
     return (
-      <div style={{ marginTop: 16, ...rowsStyle }}>
+      <div role="radiogroup" aria-label="옵션 선택" style={{ marginTop: 16, ...rowsStyle }}>
         {options.map((o, i) => (
-          <OptionRow key={i} o={o} />
+          <OptionRow key={i} o={o} index={i} />
         ))}
       </div>
     );
@@ -112,7 +150,7 @@ export default function OptionList({ options }) {
   });
 
   return (
-    <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+    <div role="radiogroup" aria-label="옵션 선택" style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
       {grades.map((g) => (
         <div key={g.grade} style={boxStyle(gradeColor(g.grade))}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "2px 4px 10px" }}>
@@ -136,7 +174,7 @@ export default function OptionList({ options }) {
                 </div>
                 <div style={rowsStyle}>
                   {s.items.map((o, i) => (
-                    <OptionRow key={i} o={o} />
+                    <OptionRow key={i} o={o} index={options.indexOf(o)} />
                   ))}
                 </div>
               </div>
@@ -151,7 +189,7 @@ export default function OptionList({ options }) {
           </div>
           <div style={rowsStyle}>
             {others.map((o, i) => (
-              <OptionRow key={i} o={o} />
+              <OptionRow key={i} o={o} index={options.indexOf(o)} />
             ))}
           </div>
         </div>

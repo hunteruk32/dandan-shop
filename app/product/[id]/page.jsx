@@ -145,7 +145,7 @@ export default async function ProductPage({ params }) {
       <TrustGuaranteeBlock cutoffTime={product.shippingCutoff} />
 
       {extras?.blocks?.length ? (
-        <DetailBlocks blocks={extras.blocks} name={product.name} />
+        <DetailBlocks blocks={extras.blocks} name={product.name} detailImage={product.detailImage} />
       ) : product.detailImage && (
         <ZoomableImage
           src={product.detailImage}
@@ -168,7 +168,7 @@ export default async function ProductPage({ params }) {
         </section>
       )}
 
-      <ProductCommonInfo product={product} extras={extras} imageHasNotice={!extras?.blocks && /gosi/i.test(product.detailImage || "")} />
+      <ProductCommonInfo product={product} extras={extras} imageHasNotice={!(extras?.blocks && !extras.blocks.some((b) => b.type === "detail")) && /gosi/i.test(product.detailImage || "")} />
 
       <Suspense fallback={null}>
         <ReviewSection key={product.id} productId={product.id} initial={reviewData} />

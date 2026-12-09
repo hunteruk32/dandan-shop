@@ -86,7 +86,7 @@ function OptionRow({ o, index }) {
   );
 }
 
-// 여러 품목을 고르는 상품: 줄을 누르면 1개 담기고, − / + 로 수량을 바꾼다(0이면 선택 해제).
+// 여러 품목을 섞어 고르는 상품: 줄마다 − 수량 ＋ 가 항상 보이고, 0보다 크면 선택된 것으로 표시한다.
 function MultiRow({ o, index, count, setCount }) {
   const on = count > 0;
   const d = getDiscount(o.listPrice, o.price);
@@ -104,34 +104,19 @@ function MultiRow({ o, index, count, setCount }) {
         background: on ? "var(--bg-soft)" : "#fff",
       }}
     >
-      <button
-        type="button"
-        aria-pressed={on}
-        onClick={() => setCount(index, on ? 0 : 1)}
-        style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, textAlign: "left", background: "none", border: 0, padding: 0, font: "inherit", color: "inherit", cursor: "pointer" }}
-      >
-        <span
-          aria-hidden="true"
-          style={{ width: 16, height: 16, borderRadius: 3, flexShrink: 0, border: "2px solid var(--ink)", background: on ? "var(--ink)" : "#fff", color: "#fff", fontSize: 11, lineHeight: "12px", textAlign: "center" }}
-        >
-          {on ? "✓" : ""}
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ fontSize: 13, display: "block", fontWeight: on ? 700 : 400 }}>{o.name}</span>
+        <span style={{ fontSize: 12 }}>
+          {d ? <span style={{ color: "var(--muted)", textDecoration: "line-through", marginRight: 4 }}>{d.listPrice.toLocaleString()}원</span> : null}
+          {d ? <b style={{ marginRight: 4 }}>{d.rate}%</b> : null}
+          <b>{o.price.toLocaleString()}원</b>
         </span>
-        <span style={{ minWidth: 0 }}>
-          <span style={{ fontSize: 13, display: "block" }}>{o.name}</span>
-          <span style={{ fontSize: 12 }}>
-            {d ? <span style={{ color: "var(--muted)", textDecoration: "line-through", marginRight: 4 }}>{d.listPrice.toLocaleString()}원</span> : null}
-            {d ? <b style={{ marginRight: 4 }}>{d.rate}%</b> : null}
-            <b>{o.price.toLocaleString()}원</b>
-          </span>
-        </span>
-      </button>
-      {on ? (
-        <span style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-          <button type="button" aria-label={`${o.name} 수량 줄이기`} style={btn} onClick={() => setCount(index, count - 1)}>−</button>
-          <b style={{ minWidth: 20, textAlign: "center", fontSize: 14 }}>{count}</b>
-          <button type="button" aria-label={`${o.name} 수량 늘리기`} style={btn} onClick={() => setCount(index, count + 1)}>＋</button>
-        </span>
-      ) : null}
+      </span>
+      <span style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+        <button type="button" aria-label={`${o.name} 수량 줄이기`} disabled={!on} style={{ ...btn, opacity: on ? 1 : 0.35, cursor: on ? "pointer" : "default" }} onClick={() => setCount(index, count - 1)}>−</button>
+        <b style={{ minWidth: 22, textAlign: "center", fontSize: 15, color: on ? "var(--ink)" : "var(--muted)" }}>{count}</b>
+        <button type="button" aria-label={`${o.name} 수량 늘리기`} style={btn} onClick={() => setCount(index, count + 1)}>＋</button>
+      </span>
     </div>
   );
 }

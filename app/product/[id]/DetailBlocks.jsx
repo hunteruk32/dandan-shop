@@ -6,7 +6,28 @@ export default function DetailBlocks({ blocks, name, detailImage }) {
   return (
     <div style={{ marginTop: 16, borderRadius: 4, overflow: "hidden" }}>
       {blocks.map((b, i) =>
-        b.type === "detail" ? (
+        b.type === "intro" ? (
+          <section
+            key={i}
+            style={{ padding: "32px 20px", background: "var(--bg-soft)", textAlign: "center" }}
+          >
+            <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 10 }}>{b.eyebrow}</div>
+            <h2 style={{ fontSize: 22, lineHeight: 1.45, fontWeight: 800, margin: "0 0 14px", whiteSpace: "pre-line" }}>{b.title}</h2>
+            {(b.lines || []).map((t, k) => (
+              <p key={k} style={{ fontSize: 14, lineHeight: 1.7, margin: "0 0 4px", color: "var(--ink)" }}>{t}</p>
+            ))}
+            {b.steps?.length ? (
+              <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 8, marginTop: 18, flexWrap: "wrap" }}>
+                {b.steps.map((t, k) => (
+                  <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                    <b style={{ padding: "6px 12px", borderRadius: 999, border: "1px solid var(--ink)", background: "#fff", fontSize: 13 }}>{t}</b>
+                    {k < b.steps.length - 1 ? <span aria-hidden="true">›</span> : null}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </section>
+        ) : b.type === "detail" ? (
           detailImage ? <ZoomableImage key={i} src={detailImage} alt={`${name} 상세설명`} style={style} /> : null
         ) : b.type === "video" ? (
           <video

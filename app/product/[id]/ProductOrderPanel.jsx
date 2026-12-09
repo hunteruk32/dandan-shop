@@ -6,7 +6,7 @@ import { sameDayShippingNotice } from "@/lib/shippingNotice";
 
 function MultiSummary({ lines, totalQty, shipping }) {
   if (!lines.length) {
-    return <div style={{ fontSize: 13, color: "var(--muted)" }}>아래 목록에서 원하는 품목을 골라 수량을 정해주세요. (여러 개 선택 가능)</div>;
+    return <div style={{ fontSize: 13, color: "var(--muted)" }}>아래 목록에서 품목마다 ＋ 를 눌러 수량을 정해주세요. 여러 품목을 섞어 담을 수 있어요.</div>;
   }
   return (
     <div style={{ display: "grid", gap: 4, fontSize: 13 }}>

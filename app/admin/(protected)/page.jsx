@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getInternalProducts, getOrders } from "@/lib/sheet";
-import { getSummary, getTimeSeries, getProductPerformance, getHourlyDistribution, getFunnel, getDeviceBreakdown, getUtmBreakdown, resolveRange, PERIODS } from "@/lib/analytics";
+import { getSummary, getTimeSeries, getProductPerformance, getHourlyDistribution, getFunnel, getDeviceBreakdown, getUtmBreakdown, resolveRange, kstDateString, PERIODS } from "@/lib/analytics";
 import { getEngagementSummary, getEngagementByPage, isGa4Configured } from "@/lib/ga4";
 import AdminLogoutButton from "../AdminLogoutButton";
 import CategoryFilterSelect from "./CategoryFilterSelect";
@@ -17,13 +17,13 @@ function KpiCard({ label, value, sub }) {
   );
 }
 
-function BarChart({ data, labelKey, valueKey, height = 120 }) {
+function BarChart({ data, labelKey, valueKey, height = 120, format }) {
   const max = Math.max(1, ...data.map((d) => d[valueKey]));
   return (
     <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height, overflowX: "auto", padding: "4px 0" }}>
       {data.map((d, i) => (
         <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: "1 0 auto", minWidth: 22 }}>
-          <div style={{ fontSize: 10, color: "var(--muted)", marginBottom: 2 }}>{d[valueKey] || ""}</div>
+          <div style={{ fontSize: 10, color: "var(--muted)", opacity: d[valueKey] ? 1 : 0.55, marginBottom: 2 }}>{format ? format(d[valueKey] || 0) : d[valueKey] || 0}</div>
           <div
             style={{
               width: 16,
@@ -158,8 +158,13 @@ function groupOrdersById(orders) {
   return Array.from(map.values()).sort((a, b) => (a.orderedAt < b.orderedAt ? 1 : -1));
 }
 
+// 날짜 입력칸 기본값은 한국 시간 기준 날짜여야 한다(UTC로 자르면 새벽엔 하루 전 날짜가 나옴).
 function toDateInputValue(d) {
-  return d.toISOString().slice(0, 10);
+  return kstDateString(d);
+}
+
+function formatWon(n) {
+  return n >= 10000 ? `${(n / 10000).toFixed(n % 10000 === 0 ? 0 : 1)}만` : n.toLocaleString();
 }
 
 function formatDuration(sec) {
@@ -173,12 +178,14 @@ export default async function AdminDashboardPage({ searchParams }) {
   const period = PERIODS[searchParams?.period] ? searchParams.period : "day";
   const from = searchParams?.from || "";
   const to = searchParams?.to || "";
-  const range = resolveRange(period, from, to);
+  const range = resolveRange(period, from, to, searchParams?.offset);
+  const offset = range.offset;
 
-  const [summary, visitSeries, orderSeries, productPerf, hourly, funnel, deviceBreakdown, utmBreakdown, products, engagement, engagementByPage, orders] = await Promise.all([
+  const [summary, visitSeries, orderSeries, revenueSeries, productPerf, hourly, funnel, deviceBreakdown, utmBreakdown, products, engagement, engagementByPage, orders] = await Promise.all([
     getSummary(range),
-    getTimeSeries("pageview", period, range),
-    getTimeSeries("order_item", period, range),
+    getTimeSeries("pageviews", period, range),
+    getTimeSeries("orders", period, range),
+    getTimeSeries("revenue", period, range),
     getProductPerformance(range),
     getHourlyDistribution(range),
     getFunnel(range),
@@ -232,6 +239,7 @@ export default async function AdminDashboardPage({ searchParams }) {
     params.set("period", period);
     if (from) params.set("from", from);
     if (to) params.set("to", to);
+    if (offset > 0) params.set("offset", String(offset));
     if (selectedCategory !== "all") params.set("cat", selectedCategory);
     params.set("sort", field);
     params.set("dir", nextDir);
@@ -348,14 +356,38 @@ export default async function AdminDashboardPage({ searchParams }) {
         </div>
       </div>
 
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, fontSize: 13 }}>
+        {period !== "custom" && (
+          <a href={`/admin?period=${period}&offset=${offset + 1}`} className="tab" style={{ fontSize: 12, padding: "6px 12px" }}>
+            ◀ {PERIODS[period].prev}
+          </a>
+        )}
+        <span style={{ fontWeight: 700 }}>{range.label}</span>
+        {period !== "custom" && offset > 0 && (
+          <>
+            <a href={`/admin?period=${period}&offset=${offset - 1}`} className="tab" style={{ fontSize: 12, padding: "6px 12px" }}>
+              다음 ▶
+            </a>
+            <a href={`/admin?period=${period}`} className="tab" style={{ fontSize: 12, padding: "6px 12px" }}>
+              {PERIODS[period].current}로
+            </a>
+          </>
+        )}
+      </div>
+
       <div style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 4, padding: 16, marginBottom: 12 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", marginBottom: 8 }}>방문수</div>
+        <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", marginBottom: 8 }}>방문수 (페이지뷰)</div>
         <BarChart data={visitSeries} labelKey="bucket" valueKey="count" />
       </div>
 
-      <div style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 4, padding: 16, marginBottom: 28 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", marginBottom: 8 }}>주문 건수</div>
+      <div style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 4, padding: 16, marginBottom: 12 }}>
+        <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", marginBottom: 8 }}>주문 건수 (주문 1건 = 1, 품목 수와 무관)</div>
         <BarChart data={orderSeries} labelKey="bucket" valueKey="count" />
+      </div>
+
+      <div style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 4, padding: 16, marginBottom: 28 }}>
+        <div style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)", marginBottom: 8 }}>매출 (원)</div>
+        <BarChart data={revenueSeries} labelKey="bucket" valueKey="count" format={formatWon} />
       </div>
 
       <div className="section-head">
@@ -439,7 +471,7 @@ export default async function AdminDashboardPage({ searchParams }) {
           <div style={{ fontSize: 12, color: "var(--muted)" }}>
             {range.label} · {SORT_FIELD_LABELS[sortField]} {sortDir === "asc" ? "낮은" : "높은"} 순
           </div>
-          <CategoryFilterSelect categories={categories} value={selectedCategory} period={period} from={from} to={to} />
+          <CategoryFilterSelect categories={categories} value={selectedCategory} period={period} from={from} to={to} offset={offset} />
         </div>
       </div>
       <div style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 4, overflow: "hidden", marginBottom: 40 }}>

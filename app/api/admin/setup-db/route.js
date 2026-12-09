@@ -35,6 +35,9 @@ export async function GET() {
   // 채널별 유입(스레드·오픈톡방 등) 분석용 — 방문 시 ?utm_source= 값을 그대로 저장한다.
   await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS utm_source TEXT`;
 
+  // 주문 건수 집계용 — order_item 행은 품목마다 1행씩 쌓이므로, 같은 주문의 품목을 하나로 묶는 주문번호를 저장한다.
+  await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS order_id TEXT`;
+
   await sql`
     CREATE TABLE IF NOT EXISTS reviews (
       id BIGSERIAL PRIMARY KEY,

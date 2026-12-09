@@ -1,73 +1,30 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useCart } from "../../CartProvider";
+import { usePurchase } from "./PurchaseProvider";
 import { getDiscount } from "@/lib/pricing";
 import { sameDayShippingNotice } from "@/lib/shippingNotice";
 
 export default function ProductOrderPanel({ product }) {
-  const router = useRouter();
-  const cart = useCart();
-  const [optionIndex, setOptionIndex] = useState(0);
-  const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
-
-  const purchasable = product.status === "주문가능";
-  const selectedOption = product.options[Number(optionIndex)] || null;
-  const unitPrice = selectedOption ? selectedOption.price : product.price;
-  const discount = getDiscount(selectedOption?.listPrice, unitPrice);
-
-  // 다른 상품과 함께 담았을 때 실제로 청구되는 배송비(합배송·묶음배송 등)는 장바구니
-  // 전체를 봐야 정확히 계산되지만(lib/shipping.js), 이 상품 하나만 놓고 보는 화면이라
-  // 그 상품 자체의 합배송 가능 수량(박스당 수량)만 반영해서 미리보기로 보여준다.
-  const combinedQty = Number(product.combinedShippingQty) || 0;
-  const boxes = combinedQty > 0 ? Math.max(1, Math.ceil(Number(qty || 1) / combinedQty)) : 1;
-  const shippingFee = (Number(product.shippingFee) || 0) * boxes;
-
-  const buildItem = () => ({
-    productId: product.id,
-    productName: product.name,
-    category: product.category,
-    image: product.image,
-    optionName: selectedOption ? selectedOption.name : "",
-    price: unitPrice,
-    shippingFee: product.shippingFee || 0,
-    combinedShippingQty: product.combinedShippingQty || 0,
-    weightG: selectedOption ? selectedOption.weightG || 0 : 0,
-    qty: Number(qty || 1),
-  });
-
-  const trackAddToCart = () => {
-    fetch("/api/track/event", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type: "add_to_cart", productId: product.id }),
-      keepalive: true,
-    }).catch(() => {});
-  };
-
-  const addToCart = () => {
-    if (!purchasable) return;
-    cart.addItem(buildItem());
-    trackAddToCart();
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
-  };
-
-  const buyNow = () => {
-    if (!purchasable) return;
-    cart.addItem(buildItem());
-    trackAddToCart();
-    router.push("/checkout");
-  };
+  const {
+    optionIndex,
+    setOptionIndex,
+    qty,
+    setQty,
+    added,
+    purchasable,
+    unitPrice,
+    discount,
+    shippingFee,
+    addToCart,
+    buyNow,
+  } = usePurchase();
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 20 }}>
       {product.options.length > 0 && (
         <>
           <label style={{ fontSize: 13, fontWeight: 700 }}>옵션</label>
-          <select className="input" value={optionIndex} onChange={(e) => setOptionIndex(e.target.value)}>
+          <select className="input" value={optionIndex} onChange={(e) => setOptionIndex(Number(e.target.value))}>
             {product.options.map((o, i) => {
               const d = getDiscount(o.listPrice, o.price);
               return (

@@ -7,6 +7,7 @@ import CartLink from "../../CartLink";
 import NavIcons from "../../NavIcons";
 import SiteHeader from "../../SiteHeader";
 import ProductOrderPanel from "./ProductOrderPanel";
+import { ProductPurchaseProvider } from "./PurchaseProvider";
 import ZoomableImage from "./ZoomableImage";
 import StickyBuyBar from "./StickyBuyBar";
 import OpenChatFab from "../../OpenChatFab";
@@ -90,13 +91,14 @@ export default async function ProductPage({ params }) {
   };
 
   return (
+    <ProductPurchaseProvider product={product}>
     <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
       />
       <SiteHeader />
-      <div className="wrap">
+      <div className="wrap" style={{ paddingBottom: 130 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <NavIcons dark={false} />
           <CartLink dark={false} />
@@ -188,14 +190,10 @@ export default async function ProductPage({ params }) {
         <ProductOrderPanel product={product} />
       </div>
 
-      <StickyBuyBar
-        productName={product.name}
-        price={product.price}
-        listPrice={product.listPrice}
-        hasOptions={product.options.length > 1}
-      />
+      <StickyBuyBar />
       <OpenChatFab liftBottom={92} />
       </div>
     </div>
+    </ProductPurchaseProvider>
   );
 }

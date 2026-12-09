@@ -32,6 +32,7 @@ export default function RootLayout({ children }) {
         />
         <Script id="gtag-init" strategy="afterInteractive">
           {`
+            if (document.cookie.indexOf('dandan_owner=1') > -1) { window['ga-disable-G-QGE79YNL2M'] = true; window['ga-disable-AW-18369032939'] = true; }
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());

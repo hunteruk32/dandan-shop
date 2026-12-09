@@ -23,7 +23,7 @@ function BarChart({ data, labelKey, valueKey, height = 120, format }) {
     <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height, overflowX: "auto", padding: "4px 0" }}>
       {data.map((d, i) => (
         <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: "1 0 auto", minWidth: 22 }}>
-          <div style={{ fontSize: 10, color: "var(--muted)", marginBottom: 2 }}>{d[valueKey] ? (format ? format(d[valueKey]) : d[valueKey]) : ""}</div>
+          <div style={{ fontSize: 10, color: "var(--muted)", opacity: d[valueKey] ? 1 : 0.55, marginBottom: 2 }}>{format ? format(d[valueKey] || 0) : d[valueKey] || 0}</div>
           <div
             style={{
               width: 16,

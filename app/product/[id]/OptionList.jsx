@@ -2,6 +2,7 @@
 
 import { getDiscount } from "@/lib/pricing";
 import { usePurchase } from "./PurchaseProvider";
+import QtyStepper from "./QtyStepper";
 
 // 옵션 이름 앞의 "대A", "소B" 같은 크기+등급 표기를 읽는다.
 const GRADE_RE = /^(대|소)([A-Z])(?![A-Za-z])/;
@@ -86,11 +87,10 @@ function OptionRow({ o, index }) {
   );
 }
 
-// 여러 품목을 섞어 고르는 상품: 줄마다 − 수량 ＋ 가 항상 보이고, 0보다 크면 선택된 것으로 표시한다.
+// 여러 품목을 섞어 고르는 상품: 줄마다 ▼ 수량 ▲ 가 항상 보이고, 0보다 크면 선택된 것으로 표시한다.
 function MultiRow({ o, index, count, setCount }) {
   const on = count > 0;
   const d = getDiscount(o.listPrice, o.price);
-  const btn = { width: 30, height: 30, border: "1px solid var(--ink)", background: "#fff", borderRadius: 6, fontSize: 16, lineHeight: 1, cursor: "pointer", color: "var(--ink)" };
   return (
     <div
       className="card"
@@ -112,11 +112,7 @@ function MultiRow({ o, index, count, setCount }) {
           <b>{o.price.toLocaleString()}원</b>
         </span>
       </span>
-      <span style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-        <button type="button" aria-label={`${o.name} 수량 줄이기`} disabled={!on} style={{ ...btn, opacity: on ? 1 : 0.35, cursor: on ? "pointer" : "default" }} onClick={() => setCount(index, count - 1)}>−</button>
-        <b style={{ minWidth: 22, textAlign: "center", fontSize: 15, color: on ? "var(--ink)" : "var(--muted)" }}>{count}</b>
-        <button type="button" aria-label={`${o.name} 수량 늘리기`} style={btn} onClick={() => setCount(index, count + 1)}>＋</button>
-      </span>
+      <QtyStepper value={count} onChange={(n) => setCount(index, n)} label={o.name + " 수량"} />
     </div>
   );
 }

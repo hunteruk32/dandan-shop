@@ -1,12 +1,13 @@
 "use client";
 
 import { usePurchase } from "./PurchaseProvider";
+import QtyStepper from "./QtyStepper";
 import { getDiscount } from "@/lib/pricing";
 import { sameDayShippingNotice } from "@/lib/shippingNotice";
 
 function MultiSummary({ lines, totalQty, shipping }) {
   if (!lines.length) {
-    return <div style={{ fontSize: 13, color: "var(--muted)" }}>아래 목록에서 품목마다 ＋ 를 눌러 수량을 정해주세요. 여러 품목을 섞어 담을 수 있어요.</div>;
+    return <div style={{ fontSize: 13, color: "var(--muted)" }}>아래 목록에서 품목마다 ▲ 를 눌러 수량을 정해주세요. 여러 품목을 섞어 담을 수 있어요.</div>;
   }
   return (
     <div style={{ display: "grid", gap: 4, fontSize: 13 }}>
@@ -69,7 +70,7 @@ export default function ProductOrderPanel({ product }) {
       {!multi && (
         <>
           <label style={{ fontSize: 13, fontWeight: 700 }}>수량</label>
-          <input className="input" type="number" min="1" value={qty} onChange={(e) => setQty(e.target.value)} />
+          <div><QtyStepper value={qty} min={1} onChange={setQty} /></div>
         </>
       )}
 

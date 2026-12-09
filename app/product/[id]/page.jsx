@@ -15,6 +15,7 @@ import ReviewSection from "./ReviewSection";
 import OptionList from "./OptionList";
 import DetailBlocks from "./DetailBlocks";
 import DetailNotice from "./DetailNotice";
+import DetailInfoTable from "./DetailInfoTable";
 import { getDetailExtras } from "@/lib/productDetailExtras";
 import ShippingCutoffTimer from "../../ShippingCutoffTimer";
 import TrustGuaranteeBlock from "../../TrustGuaranteeBlock";
@@ -158,6 +159,8 @@ export default async function ProductPage({ params }) {
           style={{ width: "100%", display: "block", marginTop: 16, borderRadius: 4 }}
         />
       )}
+
+      {extras?.info?.length ? <DetailInfoTable rows={extras.info} /> : null}
 
       <Suspense fallback={null}>
         <ReviewSection key={product.id} productId={product.id} initial={reviewData} />

@@ -17,7 +17,7 @@ export async function POST(req) {
     const body = await req.json();
     const path = String(body.path || "").slice(0, 500);
     if (!path) return Response.json({ ok: false }, { status: 400 });
-    if (isExcludedVisitorIp(headers())) return Response.json({ ok: true, skipped: true });
+    if (isExcludedVisitorIp(headers(), cookies())) return Response.json({ ok: true, skipped: true });
 
     const sessionId = cookies().get(VISITOR_COOKIE)?.value || null;
     const productId = extractProductId(path);

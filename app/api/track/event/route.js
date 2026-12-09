@@ -13,7 +13,7 @@ export async function POST(req) {
     const body = await req.json();
     const eventType = String(body.type || "");
     if (!ALLOWED_TYPES.has(eventType)) return Response.json({ ok: false }, { status: 400 });
-    if (isExcludedVisitorIp(headers())) return Response.json({ ok: true, skipped: true });
+    if (isExcludedVisitorIp(headers(), cookies())) return Response.json({ ok: true, skipped: true });
 
     const rawProductId = body.productId ? String(body.productId).slice(0, 50) : null;
     const productId = isValidProductId(rawProductId) ? rawProductId : null;

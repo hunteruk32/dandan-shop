@@ -64,6 +64,11 @@ export default function ProductBrowser({ products }) {
 
   const sortGroup = (group) => {
     const sorted = [...group].sort((a, b) => {
+      // 정비 완료 상품(featured)은 기본 정렬(인기순·최신순)에서 카테고리 첫 페이지 맨 앞에 둔다.
+      if ((sortBy === "salesDesc" || sortBy === "latest") && !!a.featured !== !!b.featured) {
+        const f = a.featured ? -1 : 1;
+        return sortBy === "latest" ? -f : f; // latest는 아래에서 reverse() 하므로 부호를 맞춘다
+      }
       if (sortBy === "salesDesc") return (b.salesCount || 0) - (a.salesCount || 0);
       if (sortBy === "priceAsc") return a.price - b.price;
       if (sortBy === "priceDesc") return b.price - a.price;

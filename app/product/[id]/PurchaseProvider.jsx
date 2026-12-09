@@ -16,14 +16,23 @@ export function usePurchase() {
   return v;
 }
 
-export function ProductPurchaseProvider({ product, children }) {
+export function ProductPurchaseProvider({ product, multi = false, children }) {
   const router = useRouter();
   const cart = useCart();
   const [optionIndex, setOptionIndex] = useState(0);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  // 여러 품목을 골라 담는 상품(multi): 옵션마다 수량(0이면 선택 안 함)을 따로 둔다.
+  const [counts, setCounts] = useState({});
+  const countOf = (i) => Number(counts[i] || 0);
+  const setCount = (i, n) => setCounts((prev) => ({ ...prev, [i]: Math.max(0, Math.min(99, Math.floor(Number(n) || 0))) }));
 
   const purchasable = product.status === "주문가능";
+  const lines = multi
+    ? product.options.map((o, i) => ({ option: o, index: i, qty: countOf(i) })).filter((l) => l.qty > 0)
+    : [];
+  const totalQty = lines.reduce((sum, l) => sum + l.qty, 0);
+  const canBuy = purchasable && (!multi || totalQty > 0);
   const selectedOption = product.options[Number(optionIndex)] || null;
   const unitPrice = selectedOption ? selectedOption.price : product.price;
   const discount = getDiscount(selectedOption?.listPrice, unitPrice);
@@ -34,19 +43,23 @@ export function ProductPurchaseProvider({ product, children }) {
   const combinedQty = Number(product.combinedShippingQty) || 0;
   const boxes = combinedQty > 0 ? Math.max(1, Math.ceil(Number(qty || 1) / combinedQty)) : 1;
   const shippingFee = (Number(product.shippingFee) || 0) * boxes;
-  const total = unitPrice * Number(qty || 1) + shippingFee;
+  const multiSubtotal = lines.reduce((sum, l) => sum + l.option.price * l.qty, 0);
+  const multiList = lines.reduce((sum, l) => sum + (l.option.listPrice || l.option.price) * l.qty, 0);
+  const multiBoxes = combinedQty > 0 ? Math.max(1, Math.ceil(totalQty / combinedQty)) : 1;
+  const multiShipping = totalQty > 0 ? (Number(product.shippingFee) || 0) * multiBoxes : 0;
+  const total = multi ? multiSubtotal + multiShipping : unitPrice * Number(qty || 1) + shippingFee;
 
-  const buildItem = () => ({
+  const buildItem = (option = selectedOption, itemQty = Number(qty || 1)) => ({
     productId: product.id,
     productName: product.name,
     category: product.category,
     image: product.image,
-    optionName: selectedOption ? selectedOption.name : "",
-    price: unitPrice,
+    optionName: option ? option.name : "",
+    price: option ? option.price : unitPrice,
     shippingFee: product.shippingFee || 0,
     combinedShippingQty: product.combinedShippingQty || 0,
-    weightG: selectedOption ? selectedOption.weightG || 0 : 0,
-    qty: Number(qty || 1),
+    weightG: option ? option.weightG || 0 : 0,
+    qty: itemQty,
   });
 
   const trackAddToCart = () => {
@@ -58,17 +71,22 @@ export function ProductPurchaseProvider({ product, children }) {
     }).catch(() => {});
   };
 
+  const addAll = () => {
+    if (multi) lines.forEach((l) => cart.addItem(buildItem(l.option, l.qty)));
+    else cart.addItem(buildItem());
+  };
+
   const addToCart = () => {
-    if (!purchasable) return;
-    cart.addItem(buildItem());
+    if (!canBuy) return;
+    addAll();
     trackAddToCart();
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
   };
 
   const buyNow = () => {
-    if (!purchasable) return;
-    cart.addItem(buildItem());
+    if (!canBuy) return;
+    addAll();
     trackAddToCart();
     router.push("/checkout");
   };
@@ -81,6 +99,15 @@ export function ProductPurchaseProvider({ product, children }) {
     setQty,
     added,
     purchasable,
+    canBuy,
+    multi,
+    counts,
+    countOf,
+    setCount,
+    lines,
+    totalQty,
+    multiList,
+    multiShipping,
     selectedOption,
     unitPrice,
     discount,

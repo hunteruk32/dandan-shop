@@ -34,7 +34,8 @@ function OptionName({ name }) {
 
 // 옵션 한 줄 — 눌러서 선택한다. 선택한 옵션은 주문 패널·하단 고정 바와 공유된다.
 function OptionRow({ o, index }) {
-  const { optionIndex, setOptionIndex } = usePurchase();
+  const { optionIndex, setOptionIndex, multi, countOf, setCount } = usePurchase();
+  if (multi) return <MultiRow o={o} index={index} count={countOf(index)} setCount={setCount} />;
   const selected = Number(optionIndex) === index;
   const d = getDiscount(o.listPrice, o.price);
   return (
@@ -82,6 +83,56 @@ function OptionRow({ o, index }) {
         <span style={{ fontWeight: 700, fontSize: 14 }}>{o.price.toLocaleString()}원</span>
       </span>
     </button>
+  );
+}
+
+// 여러 품목을 고르는 상품: 줄을 누르면 1개 담기고, − / + 로 수량을 바꾼다(0이면 선택 해제).
+function MultiRow({ o, index, count, setCount }) {
+  const on = count > 0;
+  const d = getDiscount(o.listPrice, o.price);
+  const btn = { width: 30, height: 30, border: "1px solid var(--ink)", background: "#fff", borderRadius: 6, fontSize: 16, lineHeight: 1, cursor: "pointer", color: "var(--ink)" };
+  return (
+    <div
+      className="card"
+      style={{
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: 8,
+        padding: "10px 14px",
+        width: "100%",
+        border: on ? "2px solid var(--ink)" : "1px solid var(--line)",
+        background: on ? "var(--bg-soft)" : "#fff",
+      }}
+    >
+      <button
+        type="button"
+        aria-pressed={on}
+        onClick={() => setCount(index, on ? 0 : 1)}
+        style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, textAlign: "left", background: "none", border: 0, padding: 0, font: "inherit", color: "inherit", cursor: "pointer" }}
+      >
+        <span
+          aria-hidden="true"
+          style={{ width: 16, height: 16, borderRadius: 3, flexShrink: 0, border: "2px solid var(--ink)", background: on ? "var(--ink)" : "#fff", color: "#fff", fontSize: 11, lineHeight: "12px", textAlign: "center" }}
+        >
+          {on ? "✓" : ""}
+        </span>
+        <span style={{ minWidth: 0 }}>
+          <span style={{ fontSize: 13, display: "block" }}>{o.name}</span>
+          <span style={{ fontSize: 12 }}>
+            {d ? <span style={{ color: "var(--muted)", textDecoration: "line-through", marginRight: 4 }}>{d.listPrice.toLocaleString()}원</span> : null}
+            {d ? <b style={{ marginRight: 4 }}>{d.rate}%</b> : null}
+            <b>{o.price.toLocaleString()}원</b>
+          </span>
+        </span>
+      </button>
+      {on ? (
+        <span style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+          <button type="button" aria-label={`${o.name} 수량 줄이기`} style={btn} onClick={() => setCount(index, count - 1)}>−</button>
+          <b style={{ minWidth: 20, textAlign: "center", fontSize: 14 }}>{count}</b>
+          <button type="button" aria-label={`${o.name} 수량 늘리기`} style={btn} onClick={() => setCount(index, count + 1)}>＋</button>
+        </span>
+      ) : null}
+    </div>
   );
 }
 

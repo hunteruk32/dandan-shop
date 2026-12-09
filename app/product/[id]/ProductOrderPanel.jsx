@@ -4,6 +4,23 @@ import { usePurchase } from "./PurchaseProvider";
 import { getDiscount } from "@/lib/pricing";
 import { sameDayShippingNotice } from "@/lib/shippingNotice";
 
+function MultiSummary({ lines, totalQty, shipping }) {
+  if (!lines.length) {
+    return <div style={{ fontSize: 13, color: "var(--muted)" }}>아래 목록에서 원하는 품목을 골라 수량을 정해주세요. (여러 개 선택 가능)</div>;
+  }
+  return (
+    <div style={{ display: "grid", gap: 4, fontSize: 13 }}>
+      <div style={{ fontWeight: 700 }}>선택한 품목 ({totalQty}개)</div>
+      {lines.map((l) => (
+        <div key={l.index} style={{ display: "flex", justifyContent: "space-between", gap: 8, color: "var(--muted)" }}>
+          <span>{l.option.name} × {l.qty}</span>
+          <span>{(l.option.price * l.qty).toLocaleString()}원</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ProductOrderPanel({ product }) {
   const {
     optionIndex,
@@ -12,16 +29,28 @@ export default function ProductOrderPanel({ product }) {
     setQty,
     added,
     purchasable,
+    canBuy,
+    multi,
+    lines,
+    totalQty,
+    multiList,
+    multiShipping,
     unitPrice,
     discount,
-    shippingFee,
+    shippingFee: singleShipping,
+    total,
     addToCart,
     buyNow,
   } = usePurchase();
+  const shippingFee = multi ? multiShipping : singleShipping;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 20 }}>
-      {product.options.length > 0 && (
+      {multi ? (
+        <MultiSummary lines={lines} totalQty={totalQty} shipping={multiShipping} list={multiList} />
+      ) : null}
+
+      {!multi && product.options.length > 0 && (
         <>
           <label style={{ fontSize: 13, fontWeight: 700 }}>옵션</label>
           <select className="input" value={optionIndex} onChange={(e) => setOptionIndex(Number(e.target.value))}>
@@ -37,14 +66,12 @@ export default function ProductOrderPanel({ product }) {
         </>
       )}
 
-      <label style={{ fontSize: 13, fontWeight: 700 }}>수량</label>
-      <input
-        className="input"
-        type="number"
-        min="1"
-        value={qty}
-        onChange={(e) => setQty(e.target.value)}
-      />
+      {!multi && (
+        <>
+          <label style={{ fontSize: 13, fontWeight: 700 }}>수량</label>
+          <input className="input" type="number" min="1" value={qty} onChange={(e) => setQty(e.target.value)} />
+        </>
+      )}
 
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--muted)" }}>
         <span>배송비</span>
@@ -57,13 +84,16 @@ export default function ProductOrderPanel({ product }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: 15, fontWeight: 800 }}>
         <span>합계</span>
         <span style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-          {discount ? (
-            <span style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)", textDecoration: "line-through" }}>
-              {(discount.listPrice * Number(qty || 1) + shippingFee).toLocaleString()}원
-            </span>
-          ) : null}
-          {discount ? <span style={{ fontSize: 13, fontWeight: 800, color: "var(--ink)" }}>{discount.rate}%</span> : null}
-          <span style={{ color: "var(--ink)" }}>{(unitPrice * Number(qty || 1) + shippingFee).toLocaleString()}원</span>
+          {(() => {
+            const list = multi ? multiList + multiShipping : discount ? discount.listPrice * Number(qty || 1) + shippingFee : 0;
+            return list > total ? (
+              <span style={{ fontSize: 12, fontWeight: 600, color: "var(--muted)", textDecoration: "line-through" }}>
+                {list.toLocaleString()}원
+              </span>
+            ) : null;
+          })()}
+          {!multi && discount ? <span style={{ fontSize: 13, fontWeight: 800, color: "var(--ink)" }}>{discount.rate}%</span> : null}
+          <span style={{ color: "var(--ink)" }}>{total.toLocaleString()}원</span>
         </span>
       </div>
 
@@ -81,21 +111,21 @@ export default function ProductOrderPanel({ product }) {
             background: "#fff",
             color: "var(--ink)",
             border: "1px solid var(--ink)",
-            opacity: purchasable ? 1 : 0.5,
-            cursor: purchasable ? "pointer" : "not-allowed",
+            opacity: canBuy ? 1 : 0.5,
+            cursor: canBuy ? "pointer" : "not-allowed",
           }}
           onClick={addToCart}
-          disabled={!purchasable}
+          disabled={!canBuy}
         >
           {added ? "담았어요" : "장바구니에 담기"}
         </button>
         <button
           className="btn"
-          style={{ flex: 1, opacity: purchasable ? 1 : 0.5, cursor: purchasable ? "pointer" : "not-allowed" }}
+          style={{ flex: 1, opacity: canBuy ? 1 : 0.5, cursor: canBuy ? "pointer" : "not-allowed" }}
           onClick={buyNow}
-          disabled={!purchasable}
+          disabled={!canBuy}
         >
-          {purchasable ? "바로 주문하기" : product.status}
+          {purchasable ? (canBuy ? "바로 주문하기" : "품목을 골라주세요") : product.status}
         </button>
       </div>
     </div>

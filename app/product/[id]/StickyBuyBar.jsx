@@ -5,8 +5,8 @@ import { usePurchase } from "./PurchaseProvider";
 // 화면 하단에 항상 붙어 따라다니는 구매 바. 옵션 목록·주문 패널과 같은 선택(옵션·수량)을
 // 공유하므로, 여기서 누르면 지금 골라둔 옵션 그대로 담기/구매가 된다.
 export default function StickyBuyBar() {
-  const { product, selectedOption, optionIndex, setOptionIndex, discount, total, qty, purchasable, added, addToCart, buyNow } = usePurchase();
-  const multi = product.options.length > 1;
+  const { product, selectedOption, optionIndex, setOptionIndex, discount, total, qty, purchasable, canBuy, multi, totalQty, added, addToCart, buyNow } = usePurchase();
+  const multiOpt = product.options.length > 1;
 
   return (
     <div
@@ -27,6 +27,10 @@ export default function StickyBuyBar() {
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         {multi ? (
+          <div style={{ fontSize: 13, fontWeight: 700, flex: 1, minWidth: 0 }}>
+            {totalQty > 0 ? `${totalQty}개 선택` : "위에서 품목을 골라주세요"}
+          </div>
+        ) : multiOpt ? (
           <select
             aria-label="옵션 선택"
             value={optionIndex}
@@ -57,7 +61,7 @@ export default function StickyBuyBar() {
           </div>
         )}
         <div style={{ display: "flex", alignItems: "baseline", gap: 5, flexShrink: 0 }}>
-          {discount ? <span style={{ fontWeight: 800, fontSize: 13, color: "var(--ink)" }}>{discount.rate}%</span> : null}
+          {!multi && discount ? <span style={{ fontWeight: 800, fontSize: 13, color: "var(--ink)" }}>{discount.rate}%</span> : null}
           <div className="price" style={{ marginTop: 0 }}>
             {total.toLocaleString()}원
           </div>
@@ -72,19 +76,19 @@ export default function StickyBuyBar() {
             background: "#fff",
             color: "var(--ink)",
             border: "1px solid var(--ink)",
-            opacity: purchasable ? 1 : 0.5,
-            cursor: purchasable ? "pointer" : "not-allowed",
+            opacity: canBuy ? 1 : 0.5,
+            cursor: canBuy ? "pointer" : "not-allowed",
           }}
           onClick={addToCart}
-          disabled={!purchasable}
+          disabled={!canBuy}
         >
           {added ? "담았어요" : "장바구니에 담기"}
         </button>
         <button
           className="btn"
-          style={{ flex: 1, minHeight: 44, opacity: purchasable ? 1 : 0.5, cursor: purchasable ? "pointer" : "not-allowed" }}
+          style={{ flex: 1, minHeight: 44, opacity: canBuy ? 1 : 0.5, cursor: canBuy ? "pointer" : "not-allowed" }}
           onClick={buyNow}
-          disabled={!purchasable}
+          disabled={!canBuy}
         >
           {purchasable ? "바로 주문하기" : product.status}
         </button>

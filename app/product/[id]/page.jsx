@@ -90,7 +90,7 @@ export default async function ProductPage({ params }) {
   };
 
   return (
-    <ProductPurchaseProvider product={product}>
+    <ProductPurchaseProvider product={product} multi={!!extras?.multiSelect}>
     <div>
       <script
         type="application/ld+json"

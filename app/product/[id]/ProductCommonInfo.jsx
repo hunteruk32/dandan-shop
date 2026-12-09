@@ -41,7 +41,17 @@ export default function ProductCommonInfo({ product, extras, imageHasNotice = fa
 
   return (
     <section id="product-notice" aria-label="상품정보고시·보관·배송" style={{ marginTop: 20 }}>
-      {imageHasNotice ? null : (
+      {extras?.infoGroups?.length ? (
+        <>
+          <div style={{ ...h, marginTop: 0 }}>상품정보고시 (품목별)</div>
+          {extras.infoGroups.map((g) => (
+            <div key={g.title} style={{ marginBottom: 10 }}>
+              <div style={{ fontSize: 11, fontWeight: 800, margin: "6px 0 3px" }}>{g.title}</div>
+              <Table rows={g.rows} />
+            </div>
+          ))}
+        </>
+      ) : imageHasNotice ? null : (
         <>
           <div style={{ ...h, marginTop: 0 }}>상품정보고시</div>
           <Table rows={rows} />

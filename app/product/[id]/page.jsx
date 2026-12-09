@@ -168,7 +168,7 @@ export default async function ProductPage({ params }) {
         </section>
       )}
 
-      <ProductCommonInfo product={product} extras={extras} imageHasNotice={/gosi/i.test(product.detailImage || "")} />
+      <ProductCommonInfo product={product} extras={extras} imageHasNotice={!extras?.blocks && /gosi/i.test(product.detailImage || "")} />
 
       <Suspense fallback={null}>
         <ReviewSection key={product.id} productId={product.id} initial={reviewData} />

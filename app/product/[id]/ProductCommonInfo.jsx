@@ -26,7 +26,7 @@ function Table({ rows }) {
   );
 }
 
-export default function ProductCommonInfo({ product, extras }) {
+export default function ProductCommonInfo({ product, extras, imageHasNotice = false }) {
   const info = extras?.info?.length ? extras.info : null;
   const storage = info?.find(([k]) => k === "보관방법")?.[1];
 
@@ -41,8 +41,12 @@ export default function ProductCommonInfo({ product, extras }) {
 
   return (
     <section id="product-notice" aria-label="상품정보고시·보관·배송" style={{ marginTop: 20 }}>
-      <div style={{ ...h, marginTop: 0 }}>상품정보고시</div>
-      <Table rows={rows} />
+      {imageHasNotice ? null : (
+        <>
+          <div style={{ ...h, marginTop: 0 }}>상품정보고시</div>
+          <Table rows={rows} />
+        </>
+      )}
 
       <div style={h}>보관방법</div>
       <div style={tight}>

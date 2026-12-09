@@ -5,7 +5,8 @@ import { usePurchase } from "./PurchaseProvider";
 // 화면 하단에 항상 붙어 따라다니는 구매 바. 옵션 목록·주문 패널과 같은 선택(옵션·수량)을
 // 공유하므로, 여기서 누르면 지금 골라둔 옵션 그대로 담기/구매가 된다.
 export default function StickyBuyBar() {
-  const { product, selectedOption, discount, total, qty, purchasable, added, addToCart, buyNow } = usePurchase();
+  const { product, selectedOption, optionIndex, setOptionIndex, discount, total, qty, purchasable, added, addToCart, buyNow } = usePurchase();
+  const multi = product.options.length > 1;
 
   return (
     <div
@@ -25,20 +26,36 @@ export default function StickyBuyBar() {
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <div
-          style={{
-            fontSize: 12,
-            color: "var(--muted)",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            flex: 1,
-            minWidth: 0,
-          }}
-        >
-          {selectedOption ? selectedOption.name : product.name}
-          {Number(qty) > 1 ? ` × ${Number(qty)}` : ""}
-        </div>
+        {multi ? (
+          <select
+            aria-label="옵션 선택"
+            value={optionIndex}
+            onChange={(e) => setOptionIndex(Number(e.target.value))}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              height: 34,
+              padding: "0 8px",
+              fontSize: 13,
+              border: "1px solid var(--line)",
+              borderRadius: 6,
+              background: "#fff",
+              color: "var(--ink)",
+              textOverflow: "ellipsis",
+            }}
+          >
+            {product.options.map((o, i) => (
+              <option key={i} value={i}>
+                {o.name} — {o.price.toLocaleString()}원
+              </option>
+            ))}
+          </select>
+        ) : (
+          <div style={{ fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>
+            {selectedOption ? selectedOption.name : product.name}
+            {Number(qty) > 1 ? ` × ${Number(qty)}` : ""}
+          </div>
+        )}
         <div style={{ display: "flex", alignItems: "baseline", gap: 5, flexShrink: 0 }}>
           {discount ? <span style={{ fontWeight: 800, fontSize: 13, color: "var(--ink)" }}>{discount.rate}%</span> : null}
           <div className="price" style={{ marginTop: 0 }}>

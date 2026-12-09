@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getProductById, getProducts, STATUS_STYLE, SUPPLIERS } from "@/lib/sheet";
@@ -16,13 +15,13 @@ import ReviewSection from "./ReviewSection";
 import OptionList from "./OptionList";
 import DetailBlocks from "./DetailBlocks";
 import DetailNotice from "./DetailNotice";
-import DetailInfoTable from "./DetailInfoTable";
+import DetailSteps from "./DetailSteps";
+import ProductCommonInfo from "./ProductCommonInfo";
 import { getDetailExtras } from "@/lib/productDetailExtras";
 import ShippingCutoffTimer from "../../ShippingCutoffTimer";
 import TrustGuaranteeBlock from "../../TrustGuaranteeBlock";
 import { getDiscount } from "@/lib/pricing";
 import { getReviews } from "@/lib/reviews";
-import { ISLAND_SHIPPING_NOTICE, sameDayShippingNotice } from "@/lib/shippingNotice";
 
 export const revalidate = 60;
 
@@ -152,6 +151,8 @@ export default async function ProductPage({ params }) {
         />
       )}
 
+      {extras?.steps?.length ? <DetailSteps steps={extras.steps} /> : null}
+
       {extras?.blocks?.length ? (
         <DetailBlocks blocks={extras.blocks} name={product.name} />
       ) : product.detailImage && (
@@ -162,29 +163,12 @@ export default async function ProductPage({ params }) {
         />
       )}
 
-      {extras?.info?.length ? <DetailInfoTable rows={extras.info} /> : null}
+
+      <ProductCommonInfo product={product} extras={extras} />
 
       <Suspense fallback={null}>
         <ReviewSection key={product.id} productId={product.id} initial={reviewData} />
       </Suspense>
-
-      <div
-        id="shipping-policy"
-        style={{ marginTop: 20, padding: "14px 16px", border: "1px solid var(--line)", borderRadius: 4, background: "#fff", fontSize: 13, lineHeight: 1.7 }}
-      >
-        <div style={{ fontWeight: 800, marginBottom: 4 }}>배송 안내</div>
-        <div style={{ color: "var(--muted)" }}>
-          <div>{sameDayShippingNotice(product.shippingCutoff)}</div>
-          <div style={{ marginTop: 4 }}>
-            {ISLAND_SHIPPING_NOTICE} 안내된 발송 예정일보다 3일 이상 지연되면 취소·전액 환불이 가능해요.
-          </div>
-        </div>
-        <div style={{ fontWeight: 800, margin: "10px 0 4px" }}>교환·환불 안내</div>
-        <div style={{ color: "var(--muted)" }}>
-          신선식품 특성상 단순 변심에 의한 교환·반품은 제한될 수 있어요. 상품 하자·오배송·파손이 있으면 수령 후 24시간 이내에 사진과 함께 연락주시면 재발송 또는 환불해드립니다. 자세한 내용은{" "}
-          <Link href="/guide" style={{ color: "var(--ink)", fontWeight: 700 }}>이용안내</Link>를 확인해주세요.
-        </div>
-      </div>
 
       <div id="bottom-order">
         <ProductOrderPanel product={product} />

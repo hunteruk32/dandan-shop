@@ -13,6 +13,9 @@ import OpenChatFab from "../../OpenChatFab";
 import ProductTestimonials from "./ProductTestimonials";
 import ReviewSection from "./ReviewSection";
 import OptionList from "./OptionList";
+import DetailBlocks from "./DetailBlocks";
+import DetailNotice from "./DetailNotice";
+import { getDetailExtras } from "@/lib/productDetailExtras";
 import ShippingCutoffTimer from "../../ShippingCutoffTimer";
 import TrustGuaranteeBlock from "../../TrustGuaranteeBlock";
 import { getDiscount } from "@/lib/pricing";
@@ -67,6 +70,7 @@ export default async function ProductPage({ params }) {
 
   const s = STATUS_STYLE[product.status] || STATUS_STYLE["주문가능"];
   const discount = getDiscount(product.listPrice, product.price);
+  const extras = getDetailExtras(product.id);
   const reviewData = await getReviews(product.id);
 
   const productJsonLd = {
@@ -132,6 +136,8 @@ export default async function ProductPage({ params }) {
         <ProductOrderPanel product={product} />
       </div>
 
+      {extras?.notice && <DetailNotice notice={extras.notice} />}
+
       <OptionList options={product.options} />
 
       <TrustGuaranteeBlock cutoffTime={product.shippingCutoff} />
@@ -143,7 +149,9 @@ export default async function ProductPage({ params }) {
         />
       )}
 
-      {product.detailImage && (
+      {extras?.blocks?.length ? (
+        <DetailBlocks blocks={extras.blocks} name={product.name} />
+      ) : product.detailImage && (
         <ZoomableImage
           src={product.detailImage}
           alt={`${product.name} 상세설명`}

@@ -8,11 +8,11 @@ import TrustBadges from "../TrustBadges";
 import AddressSearchField, { combineAddress } from "../AddressSearchField";
 import TossPaymentWidget from "./TossPaymentWidget";
 import { isCardPaymentAllowed } from "@/lib/cardPayment";
-import { REWARD_USE_THRESHOLD, REWARD_USE_MIN_ORDER_AMOUNT, pointsEligibleAmount } from "@/lib/rewardPoints";
+import { REWARD_USE_MIN_ORDER_AMOUNT, pointsEligibleAmount } from "@/lib/rewardPoints";
 import { buildLineItems } from "@/lib/orderLineItems";
 import { resolveShippingFees } from "@/lib/shipping";
 import { isBenefitExcludedProduct } from "@/lib/benefitExclusions";
-import { applyAllBenefits, resolveWelcomeUse, WELCOME_POINTS_MIN_ORDER } from "@/lib/welcomeBenefits";
+import { applyAllBenefits, resolveWelcomeUse } from "@/lib/welcomeBenefits";
 
 export default function CheckoutForm() {
   const cart = useCart();
@@ -21,7 +21,6 @@ export default function CheckoutForm() {
   const [usedPointsInput, setUsedPointsInput] = useState("");
   const [welcome, setWelcome] = useState({ points: 0, coupons: [] });
   const [useCoupon, setUseCoupon] = useState(true);
-  const [useWelcomePoints, setUseWelcomePoints] = useState(true);
   const [form, setForm] = useState({
     senderPhone: "",
     senderName: "",
@@ -45,14 +44,19 @@ export default function CheckoutForm() {
     : { lineItems: [], totalAmount: 0 };
   const pointsBase = pointsEligibleAmount(built.lineItems);
   const hasExcludedItem = (cart?.items || []).some((it) => isBenefitExcludedProduct(it.productId));
-  const requestedPoints = Math.min(Math.max(0, Number(usedPointsInput) || 0), rewardPoints, pointsBase);
+  // 적립금 = 시트 적립금 + 가입·후기 적립금(내부적으로 따로 보관). 손님에게는 하나의 잔액으로 보여주고,
+  // 사용할 때는 가입·후기 적립금부터 차감한 뒤 나머지를 시트 적립금에서 차감한다.
+  const totalBalance = rewardPoints + welcome.points;
+  const requestedTotal = Math.min(Math.max(0, Math.floor(Number(usedPointsInput) || 0)), totalBalance, pointsBase);
+  const welcomePart = Math.min(requestedTotal, welcome.points);
+  const requestedPoints = requestedTotal - welcomePart;
 
   // 가입 혜택(무료배송 쿠폰·가입 포인트) — 서버와 같은 계산 함수를 써서 결제 금액을 맞춘다.
   const welcomeUse = resolveWelcomeUse(
     welcome,
     {
       couponId: useCoupon ? welcome.coupons[0]?.id : null,
-      points: useWelcomePoints ? welcome.points : 0,
+      points: welcomePart,
     },
     built
   );
@@ -319,15 +323,15 @@ export default function CheckoutForm() {
           </div>
         </div>
 
-        {phone && welcome.coupons.length === 0 && welcome.points === 0 && (
+        {phone && welcome.coupons.length === 0 && totalBalance === 0 && (
           <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>
-            사용할 수 있는 쿠폰·포인트가 없어요. (신규 가입 혜택은 가입 시 지급돼요)
+            사용할 수 있는 쿠폰·적립금이 없어요. (신규 가입 혜택은 가입 시 지급돼요)
           </p>
         )}
 
-        {phone && (welcome.coupons.length > 0 || welcome.points > 0) && (
+        {phone && welcome.coupons.length > 0 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8, padding: "10px 12px", border: "1px solid var(--line)", borderRadius: 4 }}>
-            <div style={{ fontSize: 13, fontWeight: 800 }}>가입 혜택</div>
+            <div style={{ fontSize: 13, fontWeight: 800 }}>쿠폰</div>
             {welcome.coupons.length > 0 && (
               <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
                 <input type="checkbox" checked={useCoupon} onChange={(e) => setUseCoupon(e.target.checked)} />
@@ -339,17 +343,6 @@ export default function CheckoutForm() {
             {useCoupon && welcome.coupons.length > 0 && !welcomeUse.couponId && (
               <p style={{ fontSize: 12, color: "var(--muted)", margin: 0 }}>쿠폰을 쓸 수 있는 배송비가 없어요.</p>
             )}
-            {welcome.points > 0 && (
-              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
-                <input type="checkbox" checked={useWelcomePoints} onChange={(e) => setUseWelcomePoints(e.target.checked)} />
-                <span>포인트 사용 (보유 {welcome.points.toLocaleString()}원)</span>
-              </label>
-            )}
-            {welcome.points > 0 && useWelcomePoints && pointsBase < WELCOME_POINTS_MIN_ORDER && (
-              <p style={{ fontSize: 12, color: "var(--muted)", margin: 0 }}>
-                포인트는 {WELCOME_POINTS_MIN_ORDER.toLocaleString()}원 이상 주문부터 사용할 수 있어요.
-              </p>
-            )}
           </div>
         )}
         {benefits.shippingWaived > 0 && (
@@ -358,37 +351,41 @@ export default function CheckoutForm() {
             <span>-{benefits.shippingWaived.toLocaleString()}원</span>
           </div>
         )}
-        {benefits.welcomePoints > 0 && (
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink)" }}>
-            <span>포인트 사용</span>
-            <span>-{benefits.welcomePoints.toLocaleString()}원</span>
-          </div>
-        )}
-
-        {rewardPoints >= REWARD_USE_THRESHOLD && pointsBase >= REWARD_USE_MIN_ORDER_AMOUNT && (
+        {phone && totalBalance > 0 && pointsBase >= REWARD_USE_MIN_ORDER_AMOUNT && (
           <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 6 }}>
-            <label style={{ fontSize: 13, fontWeight: 700 }}>적립금 사용 (보유: {rewardPoints.toLocaleString()}원)</label>
-            <input
-              className="input"
-              type="number"
-              min="0"
-              max={Math.min(rewardPoints, pointsBase)}
-              value={usedPointsInput}
-              onChange={(e) => setUsedPointsInput(e.target.value)}
-              placeholder="사용할 적립금을 입력하세요"
-            />
+            <label style={{ fontSize: 13, fontWeight: 700 }}>적립금 사용 (보유: {totalBalance.toLocaleString()}원)</label>
+            <div style={{ display: "flex", gap: 6 }}>
+              <input
+                className="input"
+                type="number"
+                min="0"
+                max={Math.min(totalBalance, pointsBase)}
+                value={usedPointsInput}
+                onChange={(e) => setUsedPointsInput(e.target.value)}
+                placeholder="사용할 적립금을 입력하세요"
+                style={{ flex: 1 }}
+              />
+              <button
+                type="button"
+                className="btn"
+                style={{ whiteSpace: "nowrap" }}
+                onClick={() => setUsedPointsInput(String(Math.min(totalBalance, pointsBase)))}
+              >
+                전액 사용
+              </button>
+            </div>
           </div>
         )}
-        {rewardPoints >= REWARD_USE_THRESHOLD && pointsBase > 0 && pointsBase < REWARD_USE_MIN_ORDER_AMOUNT && (
+        {phone && totalBalance > 0 && pointsBase > 0 && pointsBase < REWARD_USE_MIN_ORDER_AMOUNT && (
           <p style={{ fontSize: 12, color: "var(--muted)", margin: "6px 0 0" }}>
             적립금은 {REWARD_USE_MIN_ORDER_AMOUNT.toLocaleString()}원 이상 주문부터 사용할 수 있어요.
           </p>
         )}
 
-        {usedPoints > 0 && (
+        {usedPoints + benefits.welcomePoints > 0 && (
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink)" }}>
             <span>적립금 사용</span>
-            <span>-{usedPoints.toLocaleString()}원</span>
+            <span>-{(usedPoints + benefits.welcomePoints).toLocaleString()}원</span>
           </div>
         )}
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15, fontWeight: 800, marginTop: 4 }}>
@@ -402,7 +399,7 @@ export default function CheckoutForm() {
             ? "이 주문 상품은 적립금 적립·사용 대상이 아니에요."
             : hasExcludedItem
               ? "적립 제외 상품에는 적립금이 쌓이지 않고 사용할 수도 없어요. 나머지 금액은 구매확정 시 1%가 적립돼요."
-              : `주문하면 구매확정 시 결제금액의 1%가 적립금으로 쌓여요 (${REWARD_USE_THRESHOLD.toLocaleString()}원 이상 적립 시 ${REWARD_USE_MIN_ORDER_AMOUNT.toLocaleString()}원 이상 주문부터 사용 가능)`}
+              : `주문하면 구매확정 시 결제금액의 1%가 적립금으로 쌓여요 (${REWARD_USE_MIN_ORDER_AMOUNT.toLocaleString()}원 이상 주문부터 사용 가능)`}
         </p>
         <p style={{ fontSize: 12, color: "var(--muted)", margin: 0 }}>
           비고에 남겨주시면 사업자지출증빙 또는 현금영수증 발급해드려요
@@ -437,9 +434,8 @@ export default function CheckoutForm() {
               <p style={{ fontSize: 13, color: "var(--muted)", margin: 0, lineHeight: 1.6 }}>
                 주문하면 구매확정 시 <b style={{ color: "var(--ink)" }}>결제금액의 1%</b>가 적립돼요.
                 <br />
-                현재 보유 적립금: <b style={{ color: "var(--ink)" }}>{rewardPoints.toLocaleString()}원</b>
+                현재 보유 적립금: <b style={{ color: "var(--ink)" }}>{totalBalance.toLocaleString()}원</b>
                 <br />
-                적립금이 <b style={{ color: "var(--ink)" }}>{REWARD_USE_THRESHOLD.toLocaleString()}원 이상</b> 쌓이면{" "}
                 <b style={{ color: "var(--ink)" }}>{REWARD_USE_MIN_ORDER_AMOUNT.toLocaleString()}원 이상</b> 주문부터 자유롭게 사용할 수 있어요.
                 {hasExcludedItem ? (
                   <>

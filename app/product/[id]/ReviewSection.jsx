@@ -122,7 +122,7 @@ export default function ReviewSection({ productId, initial }) {
       setContent("");
       setPhotoFile(null);
       setShowForm(false);
-      setNotice(data.rewarded > 0 ? `사진 후기 감사해요! ${Number(data.rewarded).toLocaleString()}원 포인트가 지급됐어요.` : "");
+      setNotice(data.rewarded > 0 ? `사진 후기 감사해요! ${Number(data.rewarded).toLocaleString()}원 적립금이 지급됐어요.` : "");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -152,7 +152,7 @@ export default function ReviewSection({ productId, initial }) {
         </button>
       </div>
       <p style={{ fontSize: 12, color: "var(--muted)", margin: "-4px 0 10px" }}>
-        첫 사진 후기를 남기면 <b style={{ color: "var(--ink)" }}>1,000원 포인트</b>를 드려요 (구매하신 분, 1인 1회)
+        첫 사진 후기를 남기면 <b style={{ color: "var(--ink)" }}>1,000원 적립금</b>을 드려요 (구매하신 분, 1인 1회)
       </p>
 
       {notice && <p style={{ fontSize: 13, color: "var(--ink)", fontWeight: 700, margin: "0 0 10px" }}>{notice}</p>}
@@ -169,7 +169,7 @@ export default function ReviewSection({ productId, initial }) {
             style={{ resize: "vertical" }}
           />
           <div style={{ fontSize: 12, color: "var(--ink)", fontWeight: 700 }}>
-            첫 사진 후기를 남기면 1,000원 포인트를 드려요
+            첫 사진 후기를 남기면 1,000원 적립금을 드려요
           </div>
           <input
             type="file"

@@ -32,12 +32,12 @@ export default function CartView() {
               {remaining > 0 ? (
                 <>
                   {remaining.toLocaleString()}원 더 담으면{" "}
-                  <b style={{ color: "var(--ink)" }}>적립금 사용·첫 주문 추가 적립</b> 조건을 채워요
+                  <b style={{ color: "var(--ink)" }}>적립금을 쓸 수 있는</b> 조건을 채워요
                 </>
               ) : (
                 <>
-                  <b style={{ color: "var(--ink)" }}>{REWARD_USE_MIN_ORDER_AMOUNT.toLocaleString()}원</b> 이상 주문 조건을
-                  채웠어요
+                  <b style={{ color: "var(--ink)" }}>{REWARD_USE_MIN_ORDER_AMOUNT.toLocaleString()}원</b> 이상 주문이에요.
+                  적립금을 쓸 수 있어요
                 </>
               )}
             </div>

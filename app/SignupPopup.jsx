@@ -51,7 +51,7 @@ export default function SignupPopup() {
       <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 360 }}>
         <div style={{ position: "relative", borderRadius: 16, overflow: "hidden", lineHeight: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/popup/welcome-benefit.jpg" alt="회원가입 혜택: 3,000원 포인트, 무료배송 쿠폰 2장" style={{ width: "100%", height: "auto", display: "block" }} />
+          <img src="/popup/welcome-benefit.jpg" alt="회원가입 혜택: 3,000원 적립금, 무료배송 쿠폰 2장" style={{ width: "100%", height: "auto", display: "block" }} />
           <Link
             href="/signup"
             aria-label="가입하고 혜택 받기"

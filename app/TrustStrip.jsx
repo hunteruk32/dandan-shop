@@ -21,9 +21,9 @@ export default function TrustStrip() {
   return (
     <div className="trust-strip">
       <div className="trust-strip-inner">
-        {ITEMS.map((it) => (
-          <div key={it.label} className="trust-item">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2">
+        {ITEMS.map((it, i) => (
+          <div key={it.label} className="trust-item" style={{ "--i": i }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9C9C9" strokeWidth="2" style={{ flexShrink: 0 }}>
               {it.icon}
             </svg>
             {it.label}

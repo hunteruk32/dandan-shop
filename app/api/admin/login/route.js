@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { OWNER_COOKIE } from "@/lib/constants";
 import { checkAdminPassword, createAdminSessionToken, ADMIN_SESSION_COOKIE, ADMIN_SESSION_MAX_AGE } from "@/lib/adminAuth";
 
 export async function POST(req) {
@@ -14,6 +15,14 @@ export async function POST(req) {
     cookies().set(ADMIN_SESSION_COOKIE, createAdminSessionToken(), {
       maxAge: ADMIN_SESSION_MAX_AGE,
       httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+    });
+    // 사장님 브라우저 표시 쿠키 — 방문통계·GA4·구글애즈에서 이 브라우저의 접속을 제외한다.
+    // (GA 비활성화 스크립트가 읽어야 해서 httpOnly 아님, 로그아웃해도 유지, 1년)
+    cookies().set(OWNER_COOKIE, "1", {
+      maxAge: 60 * 60 * 24 * 365,
+      httpOnly: false,
       sameSite: "lax",
       path: "/",
     });

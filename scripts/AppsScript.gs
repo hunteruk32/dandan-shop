@@ -832,3 +832,21 @@ function updateMemberStats(phone) {
     monthAmount,
   ]]);
 }
+
+
+/**
+ * ── 주문 진행 안내 문자(발송·배송완료) 호출 ──
+ * 사이트의 /api/cron/order-notify 를 1시간마다 불러서 "발송했어요(송장 포함)", "도착했어요(후기 안내)" 문자를
+ * 보냅니다. 설정: 프로젝트 설정 > 스크립트 속성에 ORDER_NOTIFY_KEY(= Vercel의 CRON_SECRET과 같은 값)를
+ * 넣고, 트리거에서 pingOrderNotify를 "시간 기반 > 1시간마다"로 추가하세요.
+ * Vercel 쪽에서 ORDER_NOTIFY_ENABLED=1 을 켜기 전에는 문자를 보내지 않고 대상만 확인하는 점검 모드입니다.
+ */
+function pingOrderNotify() {
+  var key = PropertiesService.getScriptProperties().getProperty("ORDER_NOTIFY_KEY");
+  if (!key) return;
+  UrlFetchApp.fetch("https://www.dandan-shop.co.kr/api/cron/order-notify", {
+    method: "get",
+    headers: { Authorization: "Bearer " + key },
+    muteHttpExceptions: true,
+  });
+}

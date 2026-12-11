@@ -4,6 +4,42 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ORDER_STATUS_STYLE, ORDER_STATUS_DEFAULT_STYLE } from "@/lib/catalog";
 import { REWARD_EXCLUDED_MARK } from "@/lib/benefitExclusions";
+import { trackingUrl } from "@/lib/trackingLinks";
+
+// 주문 진행 단계 표시 — 입금확인중/배송준비중/배송중/배송완료(구매확정 포함)만 단계로 그린다.
+const PROGRESS_STEPS = ["주문완료", "배송준비", "배송중", "배송완료"];
+const PROGRESS_INDEX = { 입금확인중: 0, 배송준비중: 1, 배송중: 2, 배송완료: 3, 구매확정: 3 };
+
+function OrderProgress({ status }) {
+  const current = PROGRESS_INDEX[status];
+  if (current === undefined) return null;
+  return (
+    <div style={{ display: "flex", alignItems: "flex-start", padding: "2px 2px 4px" }} aria-label={`진행 단계: ${status}`}>
+      {PROGRESS_STEPS.map((label, i) => (
+        <div key={label} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, position: "relative" }}>
+          {i > 0 && (
+            <span
+              style={{
+                position: "absolute", top: 5, right: "50%", width: "100%", height: 2,
+                background: i <= current ? "var(--ink)" : "#d8d4c9",
+              }}
+            />
+          )}
+          <span
+            style={{
+              position: "relative", width: 12, height: 12, borderRadius: "50%",
+              background: i <= current ? "var(--ink)" : "#d8d4c9",
+              boxShadow: i === current ? "0 0 0 3px rgba(31,42,54,0.18)" : "none",
+            }}
+          />
+          <span style={{ fontSize: 11, color: i <= current ? "var(--ink)" : "var(--muted)", fontWeight: i === current ? 800 : 500 }}>
+            {label}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function groupOrders(orders) {
   const map = new Map();
@@ -383,10 +419,22 @@ export default function ReservationSearch({ orders, myPhone }) {
                               <span>{it.item}</span>
                               <span style={{ fontWeight: 700 }}>{it.totalAmount.toLocaleString()}원</span>
                             </div>
+                            <OrderProgress status={it.orderStatus} />
                             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                               <span className="badge" style={{ background: s.bg, color: s.fg, borderColor: s.border }}>{it.orderStatus}</span>
                               {it.trackingNumber && (
                                 <span style={{ fontSize: 12, color: "var(--muted)" }}>{it.courier} {it.trackingNumber}</span>
+                              )}
+                              {it.trackingNumber && ["배송중", "배송완료"].includes(it.orderStatus) && (
+                                <a
+                                  href={trackingUrl(it.courier, it.trackingNumber)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="badge"
+                                  style={{ border: "1px solid var(--ink)", background: "#fff", color: "var(--ink)", fontWeight: 700 }}
+                                >
+                                  배송 조회
+                                </a>
                               )}
                               <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                                 {showReviewLink && (
@@ -404,7 +452,7 @@ export default function ReservationSearch({ orders, myPhone }) {
                                       padding: "0 16px",
                                     }}
                                   >
-                                    리뷰 쓰기
+                                    리뷰 쓰기 · 첫 사진 후기 1,000원
                                   </Link>
                                 )}
                                 {canConfirmPurchase && (

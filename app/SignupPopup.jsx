@@ -11,6 +11,13 @@ export default function SignupPopup() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    // 미리보기: 주소 뒤에 ?popup=1 을 붙이면 로그인/숨김 상태와 무관하게 항상 표시
+    try {
+      if (new URLSearchParams(window.location.search).get("popup") === "1") {
+        setOpen(true);
+        return;
+      }
+    } catch {}
     if (isDismissedToday(KEY)) return;
     let alive = true;
     fetch("/api/auth/me", { cache: "no-store" })

@@ -319,6 +319,12 @@ export default function CheckoutForm() {
           </div>
         </div>
 
+        {phone && welcome.coupons.length === 0 && welcome.points === 0 && (
+          <p style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0" }}>
+            사용할 수 있는 쿠폰·포인트가 없어요. (신규 가입 혜택은 가입 시 지급돼요)
+          </p>
+        )}
+
         {phone && (welcome.coupons.length > 0 || welcome.points > 0) && (
           <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8, padding: "10px 12px", border: "1px solid var(--line)", borderRadius: 4 }}>
             <div style={{ fontSize: 13, fontWeight: 800 }}>가입 혜택</div>

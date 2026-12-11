@@ -50,22 +50,22 @@ export default async function MyPage() {
           <div style={{ fontSize: 18, fontWeight: 800, color: "var(--ink)" }}>
             적립금 {rewardPoints.toLocaleString()}원
           </div>
-          {welcome.points > 0 && (
-            <div style={{ fontSize: 13, color: "var(--ink)" }}>
-              포인트 {welcome.points.toLocaleString()}원{" "}
-              <span style={{ color: "var(--muted)", fontSize: 12 }}>
-                ({WELCOME_POINTS_MIN_ORDER.toLocaleString()}원 이상 주문 시 바로 사용)
-              </span>
-            </div>
-          )}
-          {welcome.coupons.length > 0 && (
-            <div style={{ fontSize: 13, color: "var(--ink)" }}>
-              무료배송 쿠폰 {welcome.coupons.length}장{" "}
-              <span style={{ color: "var(--muted)", fontSize: 12 }}>
-                ({new Date(welcome.coupons[0].expiresAt).toLocaleDateString("ko-KR")}까지)
-              </span>
-            </div>
-          )}
+          <div style={{ fontSize: 13, color: "var(--ink)" }}>
+            포인트 {welcome.points.toLocaleString()}원{" "}
+            <span style={{ color: "var(--muted)", fontSize: 12 }}>
+              {welcome.points > 0
+                ? `(${WELCOME_POINTS_MIN_ORDER.toLocaleString()}원 이상 주문 시 바로 사용)`
+                : "(가입 포인트·첫 사진 후기 포인트가 여기에 쌓여요)"}
+            </span>
+          </div>
+          <div style={{ fontSize: 13, color: "var(--ink)" }}>
+            무료배송 쿠폰 {welcome.coupons.length}장{" "}
+            <span style={{ color: "var(--muted)", fontSize: 12 }}>
+              {welcome.coupons.length > 0
+                ? `(${new Date(welcome.coupons[0].expiresAt).toLocaleDateString("ko-KR")}까지)`
+                : "(신규 가입 시 2장 지급, 14일 이내 사용)"}
+            </span>
+          </div>
           {rewardPoints < REWARD_USE_THRESHOLD && (
             <div style={{ fontSize: 12, color: "var(--muted)" }}>
               {REWARD_USE_THRESHOLD.toLocaleString()}원 이상 쌓이면 주문 시 사용할 수 있어요.

@@ -59,6 +59,25 @@ export default function SignupForm() {
   return (
     <div className="wrap">
       <PageTitleRow title="회원가입" />
+      <a
+        href={`/api/auth/kakao?next=${encodeURIComponent(next)}`}
+        className="btn"
+        style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", background: "#FEE500", color: "#191600", border: "none" }}
+      >
+        카카오로 3초 만에 시작하기
+      </a>
+      <a
+        href={`/api/auth/naver?next=${encodeURIComponent(next)}`}
+        className="btn"
+        style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", marginTop: 8, background: "#03C75A", color: "#fff", border: "none" }}
+      >
+        N 네이버로 3초 만에 시작하기
+      </a>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "16px 0" }}>
+        <div style={{ flex: 1, height: 1, background: "var(--line)" }} />
+        <span style={{ fontSize: 12, color: "var(--muted)" }}>또는 전화번호로 가입</span>
+        <div style={{ flex: 1, height: 1, background: "var(--line)" }} />
+      </div>
       <label style={{ fontSize: 13, fontWeight: 700 }}>전화번호</label>
       <input
         className="input"

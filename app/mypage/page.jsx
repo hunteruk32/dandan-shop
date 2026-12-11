@@ -73,6 +73,10 @@ export default async function MyPage() {
           )}
         </div>
 
+        <div style={{ fontSize: 12.5, color: "var(--muted)", marginBottom: 14 }}>
+          받으신 상품의 <b style={{ color: "var(--ink)" }}>첫 사진 후기</b>를 남기면 1,000원 포인트를 드려요. 아래 "내 주문"에서 배송 완료된 상품의 리뷰 쓰기를 눌러주세요.
+        </div>
+
         <ChangePasswordForm hasPassword={hasPassword} />
 
         <div style={{ marginTop: 28, marginBottom: 10, fontSize: 15, fontWeight: 800 }}>내 주문</div>

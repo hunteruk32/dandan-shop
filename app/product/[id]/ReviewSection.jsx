@@ -151,6 +151,9 @@ export default function ReviewSection({ productId, initial }) {
           {showForm ? "취소" : "후기 작성"}
         </button>
       </div>
+      <p style={{ fontSize: 12, color: "var(--muted)", margin: "-4px 0 10px" }}>
+        첫 사진 후기를 남기면 <b style={{ color: "var(--ink)" }}>1,000원 포인트</b>를 드려요 (구매하신 분, 1인 1회)
+      </p>
 
       {notice && <p style={{ fontSize: 13, color: "var(--ink)", fontWeight: 700, margin: "0 0 10px" }}>{notice}</p>}
 

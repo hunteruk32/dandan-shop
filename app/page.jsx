@@ -12,6 +12,7 @@ import CategoryQuickGrid from "./CategoryQuickGrid";
 import BestProducts from "./BestProducts";
 import MdPicks from "./MdPicks";
 import TrustStrip from "./TrustStrip";
+import SignupPopup from "./SignupPopup";
 import StatsBanner from "./StatsBanner";
 import RealtimeReviewTicker from "./RealtimeReviewTicker";
 
@@ -106,6 +107,7 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD) }}
       />
 
+      <SignupPopup />
       <SiteHeader presentCategories={presentCategories} />
 
       <div className="hero">

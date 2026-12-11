@@ -57,7 +57,7 @@ export default async function SiteHeader({ presentCategories, categoryImages }) 
           <img src="/logo-awning.png" alt="단단상회" style={{ height: 40, width: "auto" }} />
         </Link>
         <div className="site-header-actions" style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 14, flexShrink: 0 }}>
-          <AuthStatus dark={false} />
+          <span className="desktop-only"><AuthStatus dark={false} /></span>
           <CartLink dark={false} />
         </div>
       </div>

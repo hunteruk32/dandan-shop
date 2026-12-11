@@ -12,12 +12,16 @@ import { REWARD_USE_THRESHOLD, REWARD_USE_MIN_ORDER_AMOUNT, pointsEligibleAmount
 import { buildLineItems } from "@/lib/orderLineItems";
 import { resolveShippingFees } from "@/lib/shipping";
 import { isBenefitExcludedProduct } from "@/lib/benefitExclusions";
+import { applyAllBenefits, resolveWelcomeUse, WELCOME_POINTS_MIN_ORDER } from "@/lib/welcomeBenefits";
 
 export default function CheckoutForm() {
   const cart = useCart();
   const [phone, setPhone] = useState(undefined); // undefined = checking, null = logged out
   const [rewardPoints, setRewardPoints] = useState(0);
   const [usedPointsInput, setUsedPointsInput] = useState("");
+  const [welcome, setWelcome] = useState({ points: 0, coupons: [] });
+  const [useCoupon, setUseCoupon] = useState(true);
+  const [useWelcomePoints, setUseWelcomePoints] = useState(true);
   const [form, setForm] = useState({
     senderPhone: "",
     senderName: "",
@@ -36,12 +40,29 @@ export default function CheckoutForm() {
   const requestTossPaymentRef = useRef(null);
   const cardPaymentEnabled = isCardPaymentAllowed(phone || form.senderPhone);
 
-  const pointsBase = cart?.items?.length
-    ? pointsEligibleAmount(buildLineItems(resolveShippingFees(cart.items)).lineItems)
-    : 0;
+  const built = cart?.items?.length
+    ? buildLineItems(resolveShippingFees(cart.items))
+    : { lineItems: [], totalAmount: 0 };
+  const pointsBase = pointsEligibleAmount(built.lineItems);
   const hasExcludedItem = (cart?.items || []).some((it) => isBenefitExcludedProduct(it.productId));
-  const usedPoints = Math.min(Math.max(0, Number(usedPointsInput) || 0), rewardPoints, pointsBase);
-  const payableTotal = (cart?.total || 0) - usedPoints;
+  const requestedPoints = Math.min(Math.max(0, Number(usedPointsInput) || 0), rewardPoints, pointsBase);
+
+  // 가입 혜택(무료배송 쿠폰·가입 포인트) — 서버와 같은 계산 함수를 써서 결제 금액을 맞춘다.
+  const welcomeUse = resolveWelcomeUse(
+    welcome,
+    {
+      couponId: useCoupon ? welcome.coupons[0]?.id : null,
+      points: useWelcomePoints ? welcome.points : 0,
+    },
+    built
+  );
+  const benefits = applyAllBenefits(built, {
+    couponApplied: !!welcomeUse.couponId,
+    welcomePoints: welcomeUse.points,
+    usedPoints: requestedPoints,
+  });
+  const usedPoints = benefits.usedPoints;
+  const payableTotal = benefits.totalAmount;
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -53,6 +74,7 @@ export default function CheckoutForm() {
         } else {
           setPhone(data.phone);
           setRewardPoints(data.rewardPoints || 0);
+          if (data.welcome) setWelcome(data.welcome);
           setShowRewardNotice(true);
         }
       });
@@ -117,6 +139,8 @@ export default function CheckoutForm() {
         items: cart.items,
         paymentMethod: "card",
         usedPoints,
+        couponId: welcomeUse.couponId || undefined,
+        welcomePoints: welcomeUse.points || undefined,
       }),
     });
     const data = await res.json();
@@ -294,6 +318,46 @@ export default function CheckoutForm() {
             <span>{cart.shippingTotal.toLocaleString()}원</span>
           </div>
         </div>
+
+        {phone && (welcome.coupons.length > 0 || welcome.points > 0) && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8, padding: "10px 12px", border: "1px solid var(--line)", borderRadius: 4 }}>
+            <div style={{ fontSize: 13, fontWeight: 800 }}>가입 혜택</div>
+            {welcome.coupons.length > 0 && (
+              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+                <input type="checkbox" checked={useCoupon} onChange={(e) => setUseCoupon(e.target.checked)} />
+                <span>
+                  무료배송 쿠폰 사용 (보유 {welcome.coupons.length}장 · {new Date(welcome.coupons[0].expiresAt).toLocaleDateString("ko-KR")}까지)
+                </span>
+              </label>
+            )}
+            {useCoupon && welcome.coupons.length > 0 && !welcomeUse.couponId && (
+              <p style={{ fontSize: 12, color: "var(--muted)", margin: 0 }}>쿠폰을 쓸 수 있는 배송비가 없어요.</p>
+            )}
+            {welcome.points > 0 && (
+              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+                <input type="checkbox" checked={useWelcomePoints} onChange={(e) => setUseWelcomePoints(e.target.checked)} />
+                <span>가입 포인트 사용 (보유 {welcome.points.toLocaleString()}원)</span>
+              </label>
+            )}
+            {welcome.points > 0 && useWelcomePoints && pointsBase < WELCOME_POINTS_MIN_ORDER && (
+              <p style={{ fontSize: 12, color: "var(--muted)", margin: 0 }}>
+                가입 포인트는 {WELCOME_POINTS_MIN_ORDER.toLocaleString()}원 이상 주문부터 사용할 수 있어요.
+              </p>
+            )}
+          </div>
+        )}
+        {benefits.shippingWaived > 0 && (
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink)" }}>
+            <span>무료배송 쿠폰</span>
+            <span>-{benefits.shippingWaived.toLocaleString()}원</span>
+          </div>
+        )}
+        {benefits.welcomePoints > 0 && (
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink)" }}>
+            <span>가입 포인트 사용</span>
+            <span>-{benefits.welcomePoints.toLocaleString()}원</span>
+          </div>
+        )}
 
         {rewardPoints >= REWARD_USE_THRESHOLD && pointsBase >= REWARD_USE_MIN_ORDER_AMOUNT && (
           <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 6 }}>

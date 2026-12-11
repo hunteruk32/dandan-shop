@@ -3,7 +3,9 @@ import { randomUUID } from "crypto";
 import { verifySessionToken, SESSION_COOKIE, getMembers, normalizePhone } from "@/lib/auth";
 import { resolveShippingFees } from "@/lib/shipping";
 import { buildLineItems } from "@/lib/orderLineItems";
-import { resolveUsablePoints, applyRewardDiscount, pointsEligibleAmount } from "@/lib/rewardPoints";
+import { resolveUsablePoints, pointsEligibleAmount } from "@/lib/rewardPoints";
+import { applyAllBenefits, resolveWelcomeUse } from "@/lib/welcomeBenefits";
+import { getWelcomeState } from "@/lib/welcomeBenefitsDb";
 import { UTM_SOURCE_COOKIE } from "@/lib/constants";
 import { sql } from "@/lib/db";
 import { isCardPaymentAllowed } from "@/lib/cardPayment";
@@ -59,6 +61,20 @@ export async function POST(req) {
     usedPoints = resolveUsablePoints(availablePoints, body.usedPoints, pointsEligibleAmount(built.lineItems));
   }
 
+  // 가입 혜택(무료배송 쿠폰·가입 포인트)도 로그인한 회원만. 보유분·조건은 서버에서 다시 확인한다.
+  let couponId = null;
+  let welcomePoints = 0;
+  if (session?.phone && (body.couponId || Number(body.welcomePoints) > 0)) {
+    try {
+      const state = await getWelcomeState(session.phone);
+      const use = resolveWelcomeUse(state, { couponId: body.couponId, points: body.welcomePoints }, built);
+      couponId = use.couponId;
+      welcomePoints = use.points;
+    } catch {
+      // 조회 실패 시 혜택 없이 진행
+    }
+  }
+
   const utmSource = cookies().get(UTM_SOURCE_COOKIE)?.value || "";
 
   const senderInfo = {
@@ -77,10 +93,17 @@ export async function POST(req) {
   // 나중에 분석 이벤트도 기록할 수 있다)를 잠깐 저장해두고, 승인되면
   // /api/payment/confirm이 이 내용으로 주문을 생성한다. (결제창을 닫고 나가거나
   // 실패해도 시트에 "결제 안 한 주문"이 안 남게 하기 위함)
-  const priced = applyRewardDiscount(built.lineItems, built.totalAmount, usedPoints);
+  const priced = applyAllBenefits(built, { couponApplied: !!couponId, welcomePoints, usedPoints });
   const totalAmount = priced.totalAmount;
   const token = "card_" + randomUUID().replace(/-/g, "");
-  const pendingPayload = { ...senderInfo, resolvedItems, usedPoints: priced.usedPoints };
+  const pendingPayload = {
+    ...senderInfo,
+    resolvedItems,
+    usedPoints: priced.usedPoints,
+    ...(couponId || priced.welcomePoints > 0
+      ? { benefitPhone: session.phone, couponId, welcomePoints: priced.welcomePoints }
+      : {}),
+  };
   await sql`
     INSERT INTO pending_card_orders (token, payload)
     VALUES (${token}, ${JSON.stringify(pendingPayload)}::jsonb)

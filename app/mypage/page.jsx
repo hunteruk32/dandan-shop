@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { getOrders, getProducts, baseItemName } from "@/lib/sheet";
 import { verifySessionToken, normalizePhone, SESSION_COOKIE, getMembers } from "@/lib/auth";
 import { REWARD_USE_THRESHOLD } from "@/lib/rewardPoints";
+import { getWelcomeState } from "@/lib/welcomeBenefitsDb";
+import { WELCOME_POINTS_MIN_ORDER } from "@/lib/welcomeBenefits";
 import ReservationSearch from "../reservations/ReservationSearch";
 import ChangePasswordForm from "./ChangePasswordForm";
 import LogoutButton from "./LogoutButton";
@@ -17,10 +19,11 @@ export default async function MyPage() {
     redirect("/login?next=/mypage");
   }
 
-  const [orders, products, members] = await Promise.all([
+  const [orders, products, members, welcome] = await Promise.all([
     getOrders(),
     getProducts(),
     getMembers().catch(() => []),
+    getWelcomeState(myPhone).catch(() => ({ points: 0, coupons: [] })),
   ]);
   const nameToId = new Map(products.map((p) => [p.name, p.id]));
 
@@ -47,6 +50,22 @@ export default async function MyPage() {
           <div style={{ fontSize: 18, fontWeight: 800, color: "var(--ink)" }}>
             적립금 {rewardPoints.toLocaleString()}원
           </div>
+          {welcome.points > 0 && (
+            <div style={{ fontSize: 13, color: "var(--ink)" }}>
+              가입 포인트 {welcome.points.toLocaleString()}원{" "}
+              <span style={{ color: "var(--muted)", fontSize: 12 }}>
+                ({WELCOME_POINTS_MIN_ORDER.toLocaleString()}원 이상 주문 시 바로 사용)
+              </span>
+            </div>
+          )}
+          {welcome.coupons.length > 0 && (
+            <div style={{ fontSize: 13, color: "var(--ink)" }}>
+              무료배송 쿠폰 {welcome.coupons.length}장{" "}
+              <span style={{ color: "var(--muted)", fontSize: 12 }}>
+                ({new Date(welcome.coupons[0].expiresAt).toLocaleDateString("ko-KR")}까지)
+              </span>
+            </div>
+          )}
           {rewardPoints < REWARD_USE_THRESHOLD && (
             <div style={{ fontSize: 12, color: "var(--muted)" }}>
               {REWARD_USE_THRESHOLD.toLocaleString()}원 이상 쌓이면 주문 시 사용할 수 있어요.

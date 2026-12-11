@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { grantWelcomeBenefits } from "@/lib/welcomeBenefitsDb";
 import {
   getMembers,
   hashPassword,
@@ -44,6 +45,13 @@ export async function POST(req) {
 
   if (!res.ok) {
     return Response.json({ ok: false, error: "회원가입에 실패했어요. 잠시 후 다시 시도해주세요." }, { status: 502 });
+  }
+
+  // 가입 혜택(가입 포인트 + 무료배송 쿠폰) — 실패해도 가입 자체는 성공으로 둔다.
+  try {
+    await grantWelcomeBenefits(phone);
+  } catch {
+    // 혜택 지급 실패는 가입을 막지 않는다
   }
 
   const token = createSessionToken({ phone });

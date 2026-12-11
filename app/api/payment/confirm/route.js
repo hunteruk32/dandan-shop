@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { confirmTossPayment } from "@/lib/toss";
-import { applyRewardDiscount } from "@/lib/rewardPoints";
+import { applyAllBenefits } from "@/lib/welcomeBenefits";
 import { buildLineItems } from "@/lib/orderLineItems";
 import { VISITOR_COOKIE } from "@/lib/constants";
 import { sql } from "@/lib/db";
@@ -25,7 +25,11 @@ export async function POST(req) {
   const payload = pending[0].payload;
 
   const built = buildLineItems(payload.resolvedItems || []);
-  const { totalAmount } = applyRewardDiscount(built.lineItems, built.totalAmount, payload.usedPoints || 0);
+  const { totalAmount } = applyAllBenefits(built, {
+    couponApplied: !!payload.couponId,
+    welcomePoints: payload.welcomePoints || 0,
+    usedPoints: payload.usedPoints || 0,
+  });
   if (totalAmount !== amount) {
     return Response.json({ ok: false, error: "결제 금액이 주문 금액과 일치하지 않아요." }, { status: 400 });
   }

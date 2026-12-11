@@ -52,7 +52,7 @@ export default async function MyPage() {
           </div>
           {welcome.points > 0 && (
             <div style={{ fontSize: 13, color: "var(--ink)" }}>
-              가입 포인트 {welcome.points.toLocaleString()}원{" "}
+              포인트 {welcome.points.toLocaleString()}원{" "}
               <span style={{ color: "var(--muted)", fontSize: 12 }}>
                 ({WELCOME_POINTS_MIN_ORDER.toLocaleString()}원 이상 주문 시 바로 사용)
               </span>

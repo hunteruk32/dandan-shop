@@ -85,6 +85,7 @@ export default function ReviewSection({ productId, initial }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const submit = async () => {
     if (!rating) { setError("별점을 선택해주세요."); return; }
@@ -121,6 +122,7 @@ export default function ReviewSection({ productId, initial }) {
       setContent("");
       setPhotoFile(null);
       setShowForm(false);
+      setNotice(data.rewarded > 0 ? `사진 후기 감사해요! ${Number(data.rewarded).toLocaleString()}원 포인트가 지급됐어요.` : "");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -150,6 +152,8 @@ export default function ReviewSection({ productId, initial }) {
         </button>
       </div>
 
+      {notice && <p style={{ fontSize: 13, color: "var(--ink)", fontWeight: 700, margin: "0 0 10px" }}>{notice}</p>}
+
       {showForm && (
         <div className="card" style={{ flexDirection: "column", alignItems: "stretch", gap: 8, marginBottom: 14 }}>
           <StarPicker value={rating} onChange={setRating} />
@@ -161,6 +165,9 @@ export default function ReviewSection({ productId, initial }) {
             onChange={(e) => setContent(e.target.value)}
             style={{ resize: "vertical" }}
           />
+          <div style={{ fontSize: 12, color: "var(--ink)", fontWeight: 700 }}>
+            첫 사진 후기를 남기면 1,000원 포인트를 드려요
+          </div>
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp,image/gif"

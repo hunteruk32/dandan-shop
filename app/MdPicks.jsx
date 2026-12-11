@@ -28,7 +28,7 @@ export default function MdPicks({ products }) {
   };
 
   return (
-    <div style={{ marginTop: 40 }}>
+    <div style={{ marginTop: 28 }}>
       <div className="section-head">
         <div>
           <h2 className="section-title">이번주 단단 PICK</h2>

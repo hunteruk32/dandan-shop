@@ -163,7 +163,7 @@ export default async function HomePage() {
 
       <div className="wrap">
         {presentCategories.length > 0 ? (
-          <div style={{ marginTop: 16, marginBottom: 8 }}>
+          <div style={{ marginTop: 20 }}>
             <div className="section-head">
               <h2 className="section-title">카테고리별 둘러보기</h2>
             </div>
@@ -173,13 +173,13 @@ export default async function HomePage() {
 
         <BestProducts products={products} />
 
-        <div style={{ marginBottom: 20 }}>
+        <div style={{ marginTop: 28 }}>
           <RealtimeReviewTicker reviews={recentReviews} />
         </div>
 
         <MdPicks products={products} />
 
-        <div id="products" style={{ marginTop: 40, scrollMarginTop: 90 }}>
+        <div id="products" style={{ marginTop: 28, scrollMarginTop: 90 }}>
           <div className="section-head">
             <div>
               <h2 className="section-title">제철을 담아가세요</h2>
@@ -192,7 +192,7 @@ export default async function HomePage() {
           </Suspense>
         </div>
 
-        <div style={{ marginTop: 44 }}>
+        <div style={{ marginTop: 28 }}>
           <StatsBanner productCount={products.length} categoryCount={presentCategories.length} />
         </div>
       </div>

@@ -6,7 +6,6 @@ import { getProductClickCounts } from "@/lib/analytics";
 import { toPublicProduct } from "@/lib/publicProduct";
 import { getRecentPublicReviews } from "@/lib/reviews";
 import ProductBrowser from "./ProductBrowser";
-import ProductAssetsLink from "./ProductAssetsLink";
 import HolidayNotice from "./HolidayNotice";
 import CardPaymentNotice from "./CardPaymentNotice";
 import RewardPointsNotice from "./RewardPointsNotice";
@@ -193,9 +192,6 @@ export default async function HomePage() {
               <p className="section-sub">매일의 장보기</p>
             </div>
             <div style={{ fontSize: 12, color: "var(--muted)" }}>전체 {products.length}개 상품</div>
-          </div>
-          <div style={{ marginBottom: 14 }}>
-            <ProductAssetsLink />
           </div>
           <Suspense fallback={null}>
             <ProductBrowser products={products} />

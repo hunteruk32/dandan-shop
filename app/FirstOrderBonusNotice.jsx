@@ -3,8 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { REWARD_USE_MIN_ORDER_AMOUNT } from "@/lib/rewardPoints";
+import {
+  WELCOME_POINTS_AMOUNT,
+  WELCOME_POINTS_MIN_ORDER,
+  WELCOME_COUPON_COUNT,
+  WELCOME_COUPON_VALID_DAYS,
+} from "@/lib/welcomeBenefits";
 
-const STORAGE_KEY = "dandan-first-order-bonus-notice-dismissed-v1";
+const STORAGE_KEY = "dandan-first-order-bonus-notice-dismissed-v2";
 const WELCOME_BONUS_AMOUNT = 2000;
 
 // 회원가입 유도용 — 아직 로그인하지 않은 손님에게만 홈페이지에서 크게 보여준다.
@@ -87,30 +93,26 @@ export default function FirstOrderBonusNotice() {
           ×
         </button>
 
-        <div
-          style={{
-            background: "linear-gradient(135deg, var(--ink) 0%, #2C4F7C 100%)",
-            padding: "28px 26px 22px",
-            color: "#fff",
-            textAlign: "center",
-          }}
-        >
-          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 3, opacity: 0.75, marginBottom: 10 }}>
+        <div style={{ padding: "30px 24px 6px", textAlign: "center" }}>
+          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 3, color: "var(--muted)", marginBottom: 8 }}>
             WELCOME
           </div>
-          <div style={{ fontSize: 42, fontWeight: 800, letterSpacing: -1, lineHeight: 1 }}>
-            {WELCOME_BONUS_AMOUNT.toLocaleString()}원
+          <div style={{ fontSize: 20, fontWeight: 800, color: "var(--ink)", lineHeight: 1.35 }}>
+            가입하면 바로 드려요
           </div>
-          <div style={{ fontSize: 13, opacity: 0.85, marginTop: 8 }}>가입하고 첫 주문하면 추가 적립</div>
         </div>
 
-        <div style={{ padding: "22px 24px 24px" }}>
-          <ul style={{ margin: "0 0 20px", padding: 0, listStyle: "none", fontSize: 13.5, lineHeight: 1.7, color: "var(--ink)" }}>
-            <BonusLine>회원가입 후 첫 주문({REWARD_USE_MIN_ORDER_AMOUNT.toLocaleString()}원 이상)에만 적립돼요</BonusLine>
-            <BonusLine>적립된 {WELCOME_BONUS_AMOUNT.toLocaleString()}원은 다음 주문부터 사용할 수 있어요</BonusLine>
-            <BonusLine>적립금 사용도 {REWARD_USE_MIN_ORDER_AMOUNT.toLocaleString()}원 이상 주문부터 가능해요</BonusLine>
-            <BonusLine>일부 특가 상품은 혜택 대상에서 제외돼요</BonusLine>
-            <BonusLine last>비회원 주문에는 적립되지 않아요 — 로그인 후 주문해주세요</BonusLine>
+        <div style={{ padding: "14px 24px 24px" }}>
+          <ul style={{ margin: "0 0 18px", padding: 0, listStyle: "none", fontSize: 14, lineHeight: 1.6, color: "var(--ink)" }}>
+            <BonusLine>
+              <b>{WELCOME_POINTS_AMOUNT.toLocaleString()}원 포인트</b> · {WELCOME_POINTS_MIN_ORDER.toLocaleString()}원 이상 주문 시 바로 사용
+            </BonusLine>
+            <BonusLine>
+              <b>무료배송 쿠폰 {WELCOME_COUPON_COUNT}장</b> · 가입 후 {WELCOME_COUPON_VALID_DAYS}일 안에 사용
+            </BonusLine>
+            <BonusLine last>
+              첫 주문({REWARD_USE_MIN_ORDER_AMOUNT.toLocaleString()}원 이상) 시 <b>{WELCOME_BONUS_AMOUNT.toLocaleString()}원 추가 적립</b>
+            </BonusLine>
           </ul>
 
           <Link

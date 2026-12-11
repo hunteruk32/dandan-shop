@@ -3,6 +3,7 @@ import { put } from "@vercel/blob";
 import { verifySessionToken, SESSION_COOKIE } from "@/lib/auth";
 import { getProductById } from "@/lib/sheet";
 import { verifyPurchaseAndGetAuthorName, createReview } from "@/lib/reviews";
+import { grantFirstPhotoReviewReward } from "@/lib/welcomeBenefitsDb";
 
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024; // 4MB (Vercel 플랫폼 요청 본문 제한보다 여유있게 낮춰서, 플랫폼이 먼저 차단하는 대신 이 체크가 먼저 걸리게 함)
 const ALLOWED_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
@@ -52,5 +53,16 @@ export async function POST(req) {
   }
 
   const id = await createReview({ productId, phone: session.phone, authorName, rating, content, photoUrl });
-  return Response.json({ ok: true, id, authorName });
+
+  // 사진 후기를 처음 남긴 회원에게 포인트 지급 — 실패해도 후기 등록은 성공으로 둔다.
+  let rewarded = 0;
+  if (photoUrl) {
+    try {
+      rewarded = await grantFirstPhotoReviewReward(session.phone, id);
+    } catch {
+      // 지급 실패는 무시
+    }
+  }
+
+  return Response.json({ ok: true, id, authorName, rewarded });
 }

@@ -336,12 +336,12 @@ export default function CheckoutForm() {
             {welcome.points > 0 && (
               <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
                 <input type="checkbox" checked={useWelcomePoints} onChange={(e) => setUseWelcomePoints(e.target.checked)} />
-                <span>가입 포인트 사용 (보유 {welcome.points.toLocaleString()}원)</span>
+                <span>포인트 사용 (보유 {welcome.points.toLocaleString()}원)</span>
               </label>
             )}
             {welcome.points > 0 && useWelcomePoints && pointsBase < WELCOME_POINTS_MIN_ORDER && (
               <p style={{ fontSize: 12, color: "var(--muted)", margin: 0 }}>
-                가입 포인트는 {WELCOME_POINTS_MIN_ORDER.toLocaleString()}원 이상 주문부터 사용할 수 있어요.
+                포인트는 {WELCOME_POINTS_MIN_ORDER.toLocaleString()}원 이상 주문부터 사용할 수 있어요.
               </p>
             )}
           </div>
@@ -354,7 +354,7 @@ export default function CheckoutForm() {
         )}
         {benefits.welcomePoints > 0 && (
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--ink)" }}>
-            <span>가입 포인트 사용</span>
+            <span>포인트 사용</span>
             <span>-{benefits.welcomePoints.toLocaleString()}원</span>
           </div>
         )}

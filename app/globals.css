@@ -272,16 +272,10 @@ a { color: inherit; text-decoration: none; }
 }
 
 .hero {
-  display: none;
+  display: block;
   position: relative;
   background: linear-gradient(135deg, var(--ink) 0%, #2C4F7C 100%);
   overflow: hidden;
-}
-
-@media (min-width: 900px) {
-  .hero {
-    display: block;
-  }
 }
 
 .hero-media {

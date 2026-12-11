@@ -6,10 +6,6 @@ import { getProductClickCounts } from "@/lib/analytics";
 import { toPublicProduct } from "@/lib/publicProduct";
 import { getRecentPublicReviews } from "@/lib/reviews";
 import ProductBrowser from "./ProductBrowser";
-import HolidayNotice from "./HolidayNotice";
-import CardPaymentNotice from "./CardPaymentNotice";
-import RewardPointsNotice from "./RewardPointsNotice";
-import FirstOrderBonusNotice from "./FirstOrderBonusNotice";
 import SiteHeader from "./SiteHeader";
 import OpenChatFab from "./OpenChatFab";
 import CategoryQuickGrid from "./CategoryQuickGrid";
@@ -109,10 +105,6 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD) }}
       />
-      <HolidayNotice />
-      <CardPaymentNotice />
-      <RewardPointsNotice />
-      <FirstOrderBonusNotice />
 
       <SiteHeader presentCategories={presentCategories} />
 

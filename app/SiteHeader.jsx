@@ -54,7 +54,7 @@ export default async function SiteHeader({ presentCategories, categoryImages }) 
       <div className="site-header-bar">
         <MobileMenu categories={categories} categoryImages={menuImages} />
         <Link href="/" className="site-logo" style={{ display: "flex", alignItems: "center" }}>
-          <img src="/logo-awning.png" alt="단단상회" style={{ height: 40, width: "auto" }} />
+          <img className="site-logo-img" src="/logo-awning.png" alt="단단상회" style={{ height: 40, width: "auto" }} />
         </Link>
         <div className="site-header-actions" style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 14, flexShrink: 0 }}>
           <span className="desktop-only"><AuthStatus dark={false} /></span>

@@ -10,6 +10,7 @@ export default function OpenChatFab({ liftBottom = 0 }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="오픈채팅방 바로가기"
+      className="open-chat-fab"
       style={{
         position: "fixed",
         right: "max(16px, env(safe-area-inset-right, 0px))",
@@ -32,7 +33,7 @@ export default function OpenChatFab({ liftBottom = 0 }) {
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 11.5a8.5 7 0 0 1-8.9 7 9.3 9.3 0 0 1-2.4-.3L5 20l1-3.8A6.9 6.9 0 0 1 3.5 11.5a8.5 7 0 0 1 8.9-7 8.5 7 0 0 1 8.6 7Z" />
       </svg>
-      오픈톡 문의
+      <span className="open-chat-fab-label">오픈톡 문의</span>
     </a>
   );
 }

@@ -134,9 +134,13 @@ export default async function HomePage() {
             <div style={{ flex: 1 }}>
               {/* 모바일(390폭)에선 첫 화면에 상품이 바로 보이도록 짧은 태그라인 하나만 보여준다 */}
               <div className="hero-content-mobile">
-                <p className="hero-tagline">산지의 신선함을 식탁까지, 단단한 직거래</p>
-                <a href="#products" className="btn" style={{ background: "var(--ink)", color: "#fff" }}>
-                  오늘의 산지 물건 보기
+                <p className="hero-tagline serif">
+                  산지의 신선함을 식탁까지,
+                  <br />
+                  단단한 직거래
+                </p>
+                <a href="#products" className="btn hero-cta-mobile">
+                  오늘의 산지 물건 보기 →
                 </a>
               </div>
               {/* 데스크톱은 기존 히어로(설명문 + 버튼 2개) 그대로 유지 */}

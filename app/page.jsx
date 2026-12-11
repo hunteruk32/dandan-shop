@@ -108,7 +108,7 @@ export default async function HomePage() {
       />
 
       <SignupPopup />
-      <SiteHeader presentCategories={presentCategories} />
+      <SiteHeader presentCategories={presentCategories} categoryImages={categoryImages} />
 
       <div className="hero">
         <div className="hero-media">

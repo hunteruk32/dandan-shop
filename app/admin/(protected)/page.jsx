@@ -3,6 +3,7 @@ import { getInternalProducts, getOrders } from "@/lib/sheet";
 import { getSummary, getTimeSeries, getProductPerformance, getHourlyDistribution, getFunnel, getDeviceBreakdown, getUtmBreakdown, resolveRange, kstDateString, PERIODS } from "@/lib/analytics";
 import { getEngagementSummary, getEngagementByPage, isGa4Configured } from "@/lib/ga4";
 import AdminLogoutButton from "../AdminLogoutButton";
+import PurgeMyTrafficButton from "../PurgeMyTrafficButton";
 import CategoryFilterSelect from "./CategoryFilterSelect";
 
 export const dynamic = "force-dynamic";
@@ -276,6 +277,7 @@ export default async function AdminDashboardPage({ searchParams }) {
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <Link href="/admin/purchase-orders" style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>오늘의 발주</Link>
           <Link href="/admin/reviews" style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>리뷰 관리</Link>
+          <PurgeMyTrafficButton />
           <AdminLogoutButton />
         </div>
       </div>

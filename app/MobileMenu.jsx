@@ -6,6 +6,15 @@ import Link from "next/link";
 // 모바일 전용 햄버거 메뉴 — 누르면 카테고리를 사진 위·글씨 아래로 세로 정렬한 칸으로 보여준다.
 export default function MobileMenu({ categories, categoryImages = {} }) {
   const [open, setOpen] = useState(false);
+  const [phone, setPhone] = useState(undefined); // undefined = 확인 전
+
+  useEffect(() => {
+    if (!open || phone !== undefined) return;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => setPhone(d.phone || null))
+      .catch(() => setPhone(null));
+  }, [open, phone]);
 
   useEffect(() => {
     if (!open) return;
@@ -29,6 +38,16 @@ export default function MobileMenu({ categories, categoryImages = {} }) {
             <div className="mobile-menu-head">
               <b>카테고리</b>
               <button type="button" aria-label="닫기" onClick={() => setOpen(false)}>×</button>
+            </div>
+            <div className="mobile-menu-account">
+              {phone ? (
+                <Link href="/mypage" onClick={() => setOpen(false)}>마이페이지</Link>
+              ) : (
+                <>
+                  <Link href="/login" onClick={() => setOpen(false)}>로그인</Link>
+                  <Link href="/signup" onClick={() => setOpen(false)}>회원가입</Link>
+                </>
+              )}
             </div>
             <Link href="/#products" className="mobile-menu-all" onClick={() => setOpen(false)}>
               전체 상품 보기

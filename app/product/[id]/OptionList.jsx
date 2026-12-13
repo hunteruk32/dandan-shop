@@ -1,11 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { getDiscount } from "@/lib/pricing";
 import { usePurchase } from "./PurchaseProvider";
 import QtyStepper from "./QtyStepper";
 
 // 옵션 이름 앞의 "대A", "소B" 같은 크기+등급 표기를 읽는다.
 const GRADE_RE = /^(대|소)([A-Z])(?![A-Za-z])/;
+
+// "중소과1kg(4-6과내외)"처럼 "~과" 사이즈 표기 + 무게로만 된 상품: 사이즈를 먼저 고르고
+// 그 사이즈 안에서 무게를 고르는 2단 선택으로 보여준다.
+const SIZE_WEIGHT_RE = /^([가-힣]+?과)(\d+(?:\.\d+)?\s*kg.*)$/;
 
 const SIZE_COLOR = { 대: "#1d4ed8", 소: "#db2777" };
 const GRADE_COLOR = { A: "#2f6e4f", B: "#a0611f" };
@@ -117,6 +122,64 @@ function MultiRow({ o, index, count, setCount }) {
   );
 }
 
+// 사이즈(중소과/중대과 등)를 먼저 고르면, 그 사이즈 안의 무게 옵션만 보여주는 2단 선택.
+function SizeWeightPicker({ options }) {
+  const { optionIndex, setOptionIndex } = usePurchase();
+
+  const sizes = [];
+  for (const o of options) {
+    const size = o.name.match(SIZE_WEIGHT_RE)[1];
+    let s = sizes.find((x) => x.size === size);
+    if (!s) sizes.push((s = { size, items: [] }));
+    s.items.push(o);
+  }
+
+  const currentSize = options[Number(optionIndex)]?.name.match(SIZE_WEIGHT_RE)?.[1];
+  const [sizeSel, setSizeSel] = useState(currentSize || sizes[0].size);
+  const activeGroup = sizes.find((s) => s.size === sizeSel) || sizes[0];
+
+  return (
+    <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>사이즈 선택</div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {sizes.map((s) => (
+            <button
+              key={s.size}
+              type="button"
+              role="radio"
+              aria-checked={s.size === sizeSel}
+              onClick={() => {
+                setSizeSel(s.size);
+                if (s.size !== activeGroup.size) setOptionIndex(options.indexOf(s.items[0]));
+              }}
+              className="card"
+              style={{
+                padding: "9px 18px",
+                fontWeight: 700,
+                fontSize: 14,
+                cursor: "pointer",
+                border: s.size === sizeSel ? "2px solid var(--ink)" : "1px solid var(--line)",
+                background: s.size === sizeSel ? "var(--bg-soft)" : "#fff",
+              }}
+            >
+              {s.size}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>무게 선택</div>
+        <div role="radiogroup" aria-label="무게 선택" style={rowsStyle}>
+          {activeGroup.items.map((o) => (
+            <OptionRow key={o.name} o={o} index={options.indexOf(o)} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const rowsStyle = { display: "flex", flexDirection: "column", gap: 6 };
 
 function Chip({ children, color }) {
@@ -139,7 +202,11 @@ function Chip({ children, color }) {
 export default function OptionList({ options }) {
   if (!options?.length) return null;
 
+  const { multi } = usePurchase();
   const graded = options.some((o) => GRADE_RE.test(o.name));
+  const sizeWeight = !multi && !graded && options.every((o) => SIZE_WEIGHT_RE.test(o.name));
+
+  if (sizeWeight) return <SizeWeightPicker options={options} />;
 
   // 등급 표기가 없는 상품은 예전처럼 한 줄 목록.
   if (!graded) {

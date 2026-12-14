@@ -277,7 +277,6 @@ export default async function AdminDashboardPage({ searchParams }) {
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <Link href="/admin/purchase-orders" style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>오늘의 발주</Link>
           <Link href="/admin/reviews" style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>리뷰 관리</Link>
-          <Link href="/admin/taste" style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>취향 게임</Link>
           <PurgeMyTrafficButton />
           <AdminLogoutButton />
         </div>

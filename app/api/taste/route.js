@@ -5,7 +5,8 @@ import { saveTasteAnswers } from "@/lib/tasteDb";
 
 export async function POST(request) {
   const session = verifySessionToken(cookies().get(SESSION_COOKIE)?.value);
-  const phone = session?.phone ? normalizePhone(session.phone) : "";
+  const isPreview = process.env.VERCEL_ENV === "preview"; // 미리보기 배포에서만 비로그인 테스트 허용
+  const phone = session?.phone ? normalizePhone(session.phone) : isPreview ? "preview-test" : "";
   if (!phone) return Response.json({ ok: false, error: "로그인이 필요해요." }, { status: 401 });
 
   const body = await request.json().catch(() => ({}));

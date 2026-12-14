@@ -7,7 +7,6 @@ import { WELCOME_POINTS_MIN_ORDER } from "@/lib/welcomeBenefits";
 import ReservationSearch from "../reservations/ReservationSearch";
 import ChangePasswordForm from "./ChangePasswordForm";
 import LogoutButton from "./LogoutButton";
-import Link from "next/link";
 import SiteHeader from "../SiteHeader";
 import PageTitleRow from "../PageTitleRow";
 
@@ -41,10 +40,6 @@ export default async function MyPage() {
 
       <div className="wrap">
         <PageTitleRow title="마이페이지" />
-
-        <Link href="/taste" className="card" style={{ marginBottom: 12, fontWeight: 800, color: "var(--ink)" }}>
-          🎮 나의 푸드 타입 찾기 (30초 게임)
-        </Link>
 
         <div className="card" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4, marginBottom: 20 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>

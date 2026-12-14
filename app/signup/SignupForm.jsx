@@ -47,7 +47,7 @@ export default function SignupForm() {
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "회원가입에 실패했어요.");
-      router.push(`/taste?next=${encodeURIComponent(next)}`);
+      router.push(next);
       router.refresh();
     } catch (err) {
       setError(err.message);

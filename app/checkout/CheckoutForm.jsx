@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCart } from "../CartProvider";
 import PageTitleRow from "../PageTitleRow";
 import TrustBadges from "../TrustBadges";
@@ -15,6 +16,7 @@ import { isBenefitExcludedProduct } from "@/lib/benefitExclusions";
 import { applyAllBenefits, resolveWelcomeUse } from "@/lib/welcomeBenefits";
 
 export default function CheckoutForm() {
+  const router = useRouter();
   const cart = useCart();
   const [phone, setPhone] = useState(undefined); // undefined = checking, null = logged out
   const [rewardPoints, setRewardPoints] = useState(0);
@@ -173,12 +175,22 @@ export default function CheckoutForm() {
     // 성공하면 토스 결제창으로 리다이렉트되어 이 지점 이후 코드는 실행되지 않는다.
   };
 
+  // 적립금·쿠폰만으로 결제금액이 0원이 되면 토스 결제창에 보낼 금액이 없다(카드결제 위젯은
+  // 0원을 처리 못 함) — 주문만 만들고, /checkout/success가 쓰는 승인 절차를 그대로 타되
+  // paymentKey는 실제 토스 거래가 없다는 뜻의 자리표시자만 넘긴다. 서버(/api/payment/confirm)가
+  // 주문 금액이 정말 0원인지 다시 계산해서 확인하므로 금액을 속일 수는 없다.
+  const submitPointsOnly = async () => {
+    const { orderId: finalOrderId } = await createOrder();
+    router.push(`/checkout/success?paymentKey=points_only&orderId=${finalOrderId}&amount=0`);
+  };
+
   const submit = async () => {
     if (!requiredFilled || !cart || cart.items.length === 0) return;
     setState("submitting");
     setErrorMsg("");
     try {
-      await submitCardPayment();
+      if (payableTotal <= 0) await submitPointsOnly();
+      else await submitCardPayment();
     } catch (err) {
       setState("error");
       setErrorMsg(err.message || "주문 접수 중 오류가 발생했어요.");
@@ -451,13 +463,19 @@ export default function CheckoutForm() {
           </div>
         )}
 
-        {cardPaymentEnabled && (
-          <TossPaymentWidget
-            amount={payableTotal}
-            onReady={(requestPayment) => {
-              requestTossPaymentRef.current = requestPayment;
-            }}
-          />
+        {payableTotal <= 0 ? (
+          <p style={{ fontSize: 13, color: "var(--muted)", marginTop: 8 }}>
+            적립금·쿠폰으로 전액 결제돼서 카드 결제가 필요 없어요.
+          </p>
+        ) : (
+          cardPaymentEnabled && (
+            <TossPaymentWidget
+              amount={payableTotal}
+              onReady={(requestPayment) => {
+                requestTossPaymentRef.current = requestPayment;
+              }}
+            />
+          )
         )}
 
         {state === "error" && (

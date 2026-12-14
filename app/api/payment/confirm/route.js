@@ -12,7 +12,7 @@ export async function POST(req) {
   const orderId = String(body.orderId || "").trim(); // /api/order가 발급한 임시 토큰
   const amount = Number(body.amount);
 
-  if (!paymentKey || !orderId || !amount) {
+  if (!paymentKey || !orderId || !Number.isFinite(amount) || amount < 0) {
     return Response.json({ ok: false, error: "잘못된 요청이에요." }, { status: 400 });
   }
 
@@ -34,14 +34,30 @@ export async function POST(req) {
     return Response.json({ ok: false, error: "결제 금액이 주문 금액과 일치하지 않아요." }, { status: 400 });
   }
 
+  const visitorId = cookies().get(VISITOR_COOKIE)?.value || null;
+
+  // 적립금·쿠폰만으로 전액 결제돼 실제 카드 승인이 필요 없는 주문 — 토스 승인 호출 없이 바로
+  // 접수한다. totalAmount는 pending_card_orders에 저장된 내용으로 방금 다시 계산한 값이라
+  // 클라이언트가 amount=0을 속여 보내도 실제로 0원인 주문만 이 경로를 탄다.
+  if (totalAmount === 0) {
+    try {
+      const { orderId: sheetOrderId } = await finalizeCardOrder({
+        token: orderId,
+        payload: { ...payload, visitorId },
+        paymentKey: "points_only",
+      });
+      return Response.json({ ok: true, orderId: sheetOrderId });
+    } catch (err) {
+      return Response.json({ ok: false, error: err.message }, { status: 502 });
+    }
+  }
+
   let confirmed;
   try {
     confirmed = await confirmTossPayment({ paymentKey, orderId, amount });
   } catch (err) {
     return Response.json({ ok: false, error: err.message }, { status: 400 });
   }
-
-  const visitorId = cookies().get(VISITOR_COOKIE)?.value || null;
 
   // 가상계좌는 승인 API를 호출해도 계좌가 발급된 것이지 입금이 끝난 게 아니다(status가
   // "WAITING_FOR_DEPOSIT"). 실제로 입금되면 토스가 DEPOSIT_CALLBACK 웹훅으로 알려주므로

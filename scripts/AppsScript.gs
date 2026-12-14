@@ -642,7 +642,12 @@ function autoConfirmPurchases() {
     const orderStatus = String(row[15] || "").trim();
     if (orderStatus !== "배송완료") continue;
     const deliveredAt = row[16];
-    if (!deliveredAt) continue;
+    if (!deliveredAt) {
+      // 운영봇 등 프로그램이 상태를 바꾸면 onEdit이 안 돌아 날짜가 비어 있다. 지금 시각을
+      // 채워 두면 72시간 뒤 실행 때 구매확정·적립으로 이어진다.
+      sheet.getRange(i + 1, 17).setValue(timestamp);
+      continue;
+    }
     const deliveredDate = new Date(deliveredAt);
     if (isNaN(deliveredDate.getTime())) continue;
     const hoursPassed = (now - deliveredDate) / (1000 * 60 * 60);
@@ -668,7 +673,36 @@ function autoConfirmPurchases() {
     changedAny = true;
   }
 
+  if (awardMissedRewards(sheet, timestamp)) changedAny = true;
+
   if (changedAny) triggerRevalidate("orders");
+}
+
+// "구매확정"인데 1% 적립 기록이 없는 줄을 찾아 적립한다. 시트에서 직접 구매확정을 고르면
+// onEdit(간단 트리거)이 회원 시트를 열 권한이 없어 적립하지 못하므로, 매일 실행에서 챙긴다.
+// 수정이력의 "(구매확정 1%)" 표시로 중복을 막는다. 적립하면 안 되는 줄은 수정이력에
+// "[적립제외]"를 적어 두면 건너뛴다.
+function awardMissedRewards(sheet, timestamp) {
+  const data = sheet.getDataRange().getValues();
+  let awardedAny = false;
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][15] || "").trim() !== "구매확정") continue;
+    const history = String(data[i][21] || "").trim();
+    if (history.indexOf("(구매확정 1%)") !== -1) continue;
+    const rowNum = i + 1;
+    try {
+      const reward = awardBankTransferReward(sheet, rowNum); // 시행일 전·적립제외 줄은 0
+      if (reward <= 0) continue;
+      const entry = timestamp + " [적립금] " + reward + "원 적립 (구매확정 1%)";
+      sheet.getRange(rowNum, 22).setValue(history ? history + "\n" + entry : entry);
+      SpreadsheetApp.flush();
+      awardedAny = true;
+    } catch (err) {
+      continue; // 다음 날 실행에서 다시 시도한다
+    }
+    tryFirstOrderBonus(sheet, rowNum);
+  }
+  return awardedAny;
 }
 
 /**

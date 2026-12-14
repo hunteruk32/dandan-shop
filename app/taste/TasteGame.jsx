@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { TASTE_QUESTIONS, TASTE_EXP_PER_STAGE, tasteResult } from "@/lib/tasteQuiz";
+import { TASTE_QUESTIONS, TASTE_EXP_PER_STAGE, TASTE_CHEERS, TASTE_MILESTONES, tasteResult } from "@/lib/tasteQuiz";
 
 const TOTAL = TASTE_QUESTIONS.length;
 
@@ -14,8 +14,10 @@ export default function TasteGame({ next = "/" }) {
   const [picked, setPicked] = useState(null);
   const [combo, setCombo] = useState(0);
   const [saved, setSaved] = useState(null);
+  const [cheer, setCheer] = useState("");
 
   const exp = Math.min(Object.keys(answers).length * TASTE_EXP_PER_STAGE, 100);
+  const milestone = TASTE_MILESTONES[step];
   const q = TASTE_QUESTIONS[step];
 
   const save = async (finalAnswers) => {
@@ -36,6 +38,7 @@ export default function TasteGame({ next = "/" }) {
     if (picked !== null) return;
     setPicked(value);
     setCombo((c) => c + 1);
+    setCheer(TASTE_CHEERS[Math.floor(Math.random() * TASTE_CHEERS.length)]);
     const nextAnswers = { ...answers, [q.id]: value };
     setAnswers(nextAnswers);
     setTimeout(() => {
@@ -56,7 +59,7 @@ export default function TasteGame({ next = "/" }) {
         <div className="taste-card taste-intro">
           <div className="taste-badge">🎮 단단 푸드 게임</div>
           <h1 className="taste-title">나의 푸드 타입 찾기</h1>
-          <p className="taste-sub">딱 5판, 30초면 끝!<br />고르다 보면 나만의 타입이 나와요.</p>
+          <p className="taste-sub">딱 {TOTAL}판, 1분이면 끝!<br />고르다 보면 나만의 타입이 나와요.</p>
           <div className="taste-intro-icons" aria-hidden="true">🐟 🔥 🌶️ 🍊 🦑</div>
           <button className="btn taste-start" onClick={() => setStep(0)}>▶ GAME START</button>
           <button className="taste-skip" onClick={() => router.push(next)}>나중에 할게요</button>
@@ -87,6 +90,7 @@ export default function TasteGame({ next = "/" }) {
           <div className="taste-result-label">당신의 푸드 타입은</div>
           <h1 className="taste-title">{r.name}</h1>
           <div className="taste-tag">{r.tag}</div>
+          {r.tag2 ? <div className="taste-tag2">{r.tag2}</div> : null}
           <p className="taste-sub">{r.desc}</p>
           <div className="taste-exp-row"><span>EXP</span><b>100 / 100</b></div>
           <div className="taste-exp"><div className="taste-exp-fill" style={{ width: "100%" }} /></div>
@@ -114,6 +118,7 @@ export default function TasteGame({ next = "/" }) {
         <div className="taste-exp-row"><span>EXP</span><b>{exp}</b></div>
         <div className="taste-exp"><div className="taste-exp-fill" style={{ width: `${exp}%` }} /></div>
         {combo >= 2 ? <div className="taste-combo" key={combo}>🔥 {combo} COMBO!</div> : <div className="taste-combo-space" />}
+        {milestone ? <div className="taste-milestone">{milestone}</div> : null}
         <h2 className="taste-q">{q.title}</h2>
         <div className={two ? "taste-vs" : "taste-grid"}>
           {q.options.map((o, i) => {
@@ -125,6 +130,7 @@ export default function TasteGame({ next = "/" }) {
                   <span className="taste-label">{o.label}</span>
                   <span className="taste-optsub">{o.sub}</span>
                   {picked === o.value ? <span className="taste-plus">+{TASTE_EXP_PER_STAGE} EXP ✨</span> : null}
+                  {picked === o.value ? <span className="taste-cheer">{cheer}</span> : null}
                 </button>
                 {two && i === 0 ? <div className="taste-vs-badge" aria-hidden="true">VS</div> : null}
               </div>

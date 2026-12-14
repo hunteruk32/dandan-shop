@@ -43,7 +43,7 @@ export default async function MyPage() {
         <PageTitleRow title="마이페이지" />
 
         <Link href="/taste" className="card" style={{ marginBottom: 12, fontWeight: 800, color: "var(--ink)" }}>
-          🎮 나의 푸드 타입 찾기 (30초 게임)
+          🎮 나의 푸드 타입 찾기 (1분 게임)
         </Link>
 
         <div className="card" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4, marginBottom: 20 }}>

@@ -8,7 +8,8 @@ function loadDaumPostcodeScript() {
   if (!scriptLoadingPromise) {
     scriptLoadingPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
+      // t1.daumcdn.net은 2026년 말 종료 예정이라 카카오 안내대로 t1.kakaocdn.net으로 옮긴다.
+      script.src = "https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
       script.onload = resolve;
       script.onerror = reject;
       document.head.appendChild(script);

@@ -49,10 +49,13 @@ const ORGANIZATION_JSON_LD = {
   },
 };
 
+const BEST_PRODUCTS_WINDOW_DAYS = 7;
+
 export default async function HomePage() {
-  const [rawProducts, salesCounts, recentReviews, clickCounts] = await Promise.all([
+  const [rawProducts, salesCounts, recentSalesCounts, recentReviews, clickCounts] = await Promise.all([
     getProducts(),
     getProductSalesCounts(),
+    getProductSalesCounts({ sinceDays: BEST_PRODUCTS_WINDOW_DAYS }),
     getRecentPublicReviews(24).catch(() => []),
     getProductClickCounts(),
   ]);
@@ -64,7 +67,9 @@ export default async function HomePage() {
     .map((p) => ({
       ...toPublicProduct(p, SUPPLIERS),
       description: "",
+      // salesCount: 전체 누적(정렬·검색 가중치용). recentSalesCount: 최근 N일(이번 주 베스트 전용).
       salesCount: salesCounts[p.name] || 0,
+      recentSalesCount: recentSalesCounts[p.name] || 0,
     }));
   const presentCategories = CATEGORIES.filter((c) => products.some((p) => p.category === c));
   // 클릭수(DB 조회수) + 주문수(구매 수량) 합산 내림차순. 단, 선물세트는 인기와 무관하게 항상 맨 뒤.

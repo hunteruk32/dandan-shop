@@ -34,7 +34,7 @@ export async function POST(req) {
   const product = await getProductById(productId);
   if (!product) return Response.json({ ok: false, error: "상품을 찾을 수 없어요." }, { status: 404 });
 
-  const authorName = await verifyPurchaseAndGetAuthorName(session.phone, product.name);
+  const authorName = await verifyPurchaseAndGetAuthorName(session.phone, productId, product.name);
   if (!authorName) {
     return Response.json({ ok: false, error: "이 상품을 구매하신 분만 후기를 남길 수 있어요." }, { status: 403 });
   }

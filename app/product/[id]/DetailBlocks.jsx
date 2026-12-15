@@ -1,10 +1,20 @@
 import ZoomableImage from "./ZoomableImage";
 
+// 상세 이미지 영역 — 사이트 바탕(크림색)과 이미지 바탕이 비슷해 경계가 안 보여서, 테두리·그림자로 구분한다.
+export const DETAIL_FRAME = {
+  marginTop: 16,
+  borderRadius: 12,
+  overflow: "hidden",
+  background: "#fff",
+  border: "1px solid #D9CFBC",
+  boxShadow: "0 3px 12px rgba(23,43,59,0.10)",
+};
+
 // 상세 이미지 여러 장(이미지 + 자동재생 영상)을 위에서 아래로 이어 붙여 보여준다.
 export default function DetailBlocks({ blocks, name, detailImage }) {
   const style = { width: "100%", display: "block" };
   return (
-    <div style={{ marginTop: 16, borderRadius: 4, overflow: "hidden" }}>
+    <div style={DETAIL_FRAME}>
       {blocks.map((b, i) =>
         b.type === "intro" ? (
           <section

@@ -13,7 +13,7 @@ import OpenChatFab from "../../OpenChatFab";
 import ProductTestimonials from "./ProductTestimonials";
 import ReviewSection from "./ReviewSection";
 import OptionList from "./OptionList";
-import DetailBlocks from "./DetailBlocks";
+import DetailBlocks, { DETAIL_FRAME } from "./DetailBlocks";
 import DetailNotice from "./DetailNotice";
 import DetailSteps from "./DetailSteps";
 import ProductCommonInfo from "./ProductCommonInfo";
@@ -147,11 +147,13 @@ export default async function ProductPage({ params }) {
       {extras?.blocks?.length ? (
         <DetailBlocks blocks={extras.blocks} name={product.name} detailImage={product.detailImage} />
       ) : product.detailImage && (
-        <ZoomableImage
-          src={product.detailImage}
-          alt={`${product.name} 상세설명`}
-          style={{ width: "100%", display: "block", marginTop: 16, borderRadius: 4 }}
-        />
+        <div style={DETAIL_FRAME}>
+          <ZoomableImage
+            src={product.detailImage}
+            alt={`${product.name} 상세설명`}
+            style={{ width: "100%", display: "block" }}
+          />
+        </div>
       )}
 
 

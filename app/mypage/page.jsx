@@ -28,7 +28,9 @@ export default async function MyPage() {
 
   const myOrders = orders
     .filter((o) => normalizePhone(o.senderPhone) === myPhone || normalizePhone(o.recipientPhone) === myPhone)
-    .map((o) => ({ ...o, productId: nameToId.get(baseItemName(o.item)) || null }));
+    // 주문 시점에 저장해둔 상품ID가 있으면 그걸 우선 쓰고(상품명이 바뀌어도 안 끊김),
+    // 그 열이 생기기 전 옛날 주문은 이름 매칭으로 대체한다.
+    .map((o) => ({ ...o, productId: o.productId || nameToId.get(baseItemName(o.item)) || null }));
 
   const member = members.find((m) => m.phone === myPhone);
   const rewardPoints = member?.rewardPoints || 0;

@@ -127,7 +127,39 @@ function doPost(e) {
   if (body.action === "update") return handleUpdate(body);
   if (body.action === "statusRequest") return handleStatusRequest(body);
   if (body.action === "confirmPurchase") return handleConfirmPurchase(body);
+  if (body.action === "backfillProductIds") return handleBackfillProductIds(body);
   return handleCreate(body);
+}
+
+// 상품ID 열(X, 24번째)이 생기기 전 기존 주문들을 한 번에 채워 넣는다. Next.js 쪽
+// (/api/admin/backfill-order-product-ids)이 상품명 매칭으로 {orderId, item, qty, productId}
+// 목록을 만들어 보내주면, 여기서는 (아이디·구매품목·수량)이 같고 상품ID가 아직 비어있는
+// 행을 찾아 한 줄씩 채운다. 이미 채워진 행(새로 생성된 주문)은 절대 덮어쓰지 않는다.
+function handleBackfillProductIds(body) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  const rows = Array.isArray(body.rows) ? body.rows : [];
+  if (rows.length === 0) return jsonOutput({ ok: true, updated: 0, notFound: 0 });
+
+  const data = sheet.getDataRange().getValues();
+  let updated = 0;
+  const notFoundList = [];
+
+  rows.forEach(function (r) {
+    let found = false;
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      if (row[0] === r.orderId && row[9] === r.item && String(row[10]) === String(r.qty) && !row[23]) {
+        sheet.getRange(i + 1, 24).setValue(r.productId);
+        data[i][23] = r.productId; // 메모리에도 반영해서 같은 행이 중복으로 또 매칭되지 않게 한다
+        found = true;
+        updated++;
+        break;
+      }
+    }
+    if (!found) notFoundList.push(r.orderId + ": " + r.item);
+  });
+
+  return jsonOutput({ ok: true, updated: updated, notFound: notFoundList.length, notFoundList: notFoundList.slice(0, 30) });
 }
 
 function jsonOutput(obj) {

@@ -1,10 +1,8 @@
 import ProductGridCard from "./ProductGridCard";
-import { pickTrending, TRENDING_MIN_SHOWN } from "@/lib/trending";
-import { activePushIds, PUSH_MAX } from "@/lib/pushPicks";
+import { TRENDING_MIN_SHOWN } from "@/lib/trending";
 
 // "지금 많이 찾아요" — 최근 7일 반응이 좋은 상품. 이번 주 베스트·단단 PICK과 겹치지 않는다(lib/trending.js).
-export default function TrendingProducts({ products, counts, excludeIds }) {
-  const items = pickTrending(products, counts, excludeIds, activePushIds(), PUSH_MAX);
+export default function TrendingProducts({ items }) {
   if (items.length < TRENDING_MIN_SHOWN) return null;
   return (
     <div style={{ marginTop: 28 }}>

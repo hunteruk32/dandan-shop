@@ -3,8 +3,10 @@ import { Suspense } from "react";
 import { getProducts, getProductSalesCounts, CATEGORIES, SUPPLIERS } from "@/lib/sheet";
 import { CATEGORY_IMAGE_PRODUCT_IDS } from "@/lib/catalog";
 import { getProductClickCounts, getTrendingCounts } from "@/lib/analytics";
-import { TRENDING_DAYS } from "@/lib/trending";
 import { pickBest } from "@/lib/best";
+import { pickTrending, TRENDING_DAYS } from "@/lib/trending";
+import { activePushIds, PUSH_MAX } from "@/lib/pushPicks";
+import { pickNew } from "@/lib/newProducts";
 import { toPublicProduct } from "@/lib/publicProduct";
 import { getRecentPublicReviews } from "@/lib/reviews";
 import ProductBrowser from "./ProductBrowser";
@@ -14,6 +16,7 @@ import CategoryQuickGrid from "./CategoryQuickGrid";
 import BestProducts from "./BestProducts";
 import MdPicks from "./MdPicks";
 import TrendingProducts from "./TrendingProducts";
+import NewProducts from "./NewProducts";
 import TrustStrip from "./TrustStrip";
 import SignupPopup from "./SignupPopup";
 import StatsBanner from "./StatsBanner";
@@ -116,6 +119,9 @@ export default async function HomePage() {
   const best = pickBest(products, { d3: sales3, d7: recentSalesCounts, d14: sales14, d30: sales30, all: salesCounts, clicks: clickCounts });
   const bestIds = best.map((p) => p.id);
   const trendingExcludeIds = [...bestIds, ...products.filter((p) => p.mdPick).map((p) => p.id)];
+  const trendingItems = pickTrending(products, trendingCounts, trendingExcludeIds, activePushIds(), PUSH_MAX);
+  // 신상은 위 세 섹션(베스트·PICK·지금 많이 찾아요)에 이미 나온 상품을 뺀다.
+  const newItems = pickNew(products, [...trendingExcludeIds, ...trendingItems.map((p) => p.id)]);
 
   return (
     <div>
@@ -196,7 +202,9 @@ export default async function HomePage() {
 
         <MdPicks products={products} />
 
-        <TrendingProducts products={products} counts={trendingCounts} excludeIds={trendingExcludeIds} />
+        <TrendingProducts items={trendingItems} />
+
+        <NewProducts items={newItems} />
 
         <div id="products" style={{ marginTop: 28, scrollMarginTop: 90 }}>
           <div className="section-head">

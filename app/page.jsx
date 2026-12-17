@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getProducts, getProductSalesCounts, CATEGORIES, SUPPLIERS } from "@/lib/sheet";
 import { CATEGORY_IMAGE_PRODUCT_IDS } from "@/lib/catalog";
-import { getProductClickCounts } from "@/lib/analytics";
+import { getProductClickCounts, getTrendingCounts } from "@/lib/analytics";
+import { TRENDING_DAYS } from "@/lib/trending";
+import { pickBest } from "@/lib/best";
 import { toPublicProduct } from "@/lib/publicProduct";
 import { getRecentPublicReviews } from "@/lib/reviews";
 import ProductBrowser from "./ProductBrowser";
@@ -11,6 +13,7 @@ import OpenChatFab from "./OpenChatFab";
 import CategoryQuickGrid from "./CategoryQuickGrid";
 import BestProducts from "./BestProducts";
 import MdPicks from "./MdPicks";
+import TrendingProducts from "./TrendingProducts";
 import TrustStrip from "./TrustStrip";
 import SignupPopup from "./SignupPopup";
 import StatsBanner from "./StatsBanner";
@@ -52,12 +55,16 @@ const ORGANIZATION_JSON_LD = {
 const BEST_PRODUCTS_WINDOW_DAYS = 7;
 
 export default async function HomePage() {
-  const [rawProducts, salesCounts, recentSalesCounts, recentReviews, clickCounts] = await Promise.all([
+  const [rawProducts, salesCounts, recentSalesCounts, recentReviews, clickCounts, trendingCounts, sales3, sales14, sales30] = await Promise.all([
     getProducts(),
     getProductSalesCounts(),
     getProductSalesCounts({ sinceDays: BEST_PRODUCTS_WINDOW_DAYS }),
     getRecentPublicReviews(24).catch(() => []),
     getProductClickCounts(),
+    getTrendingCounts(TRENDING_DAYS),
+    getProductSalesCounts({ sinceDays: 3 }),
+    getProductSalesCounts({ sinceDays: 14 }),
+    getProductSalesCounts({ sinceDays: 30 }),
   ]);
   // 목록 RSC payload도 손님용 객체만 담는다. 설명은 카드에서 안 쓰므로 비운다.
   // 시즌종료 상품은 구매가 안 되니 홈페이지 목록에서 아예 뺀다(상품 상세 직접 링크는
@@ -104,6 +111,11 @@ export default async function HomePage() {
     const picked = productsById[idOrPath];
     if (picked?.image) categoryImages[category] = picked.image;
   }
+
+  // 이번 주 베스트(lib/best.js) — 최근 판매로 매번 자동 계산. "지금 많이 찾아요"에서는 이 상품들을 뺀다.
+  const best = pickBest(products, { d3: sales3, d7: recentSalesCounts, d14: sales14, d30: sales30, all: salesCounts, clicks: clickCounts });
+  const bestIds = best.map((p) => p.id);
+  const trendingExcludeIds = [...bestIds, ...products.filter((p) => p.mdPick).map((p) => p.id)];
 
   return (
     <div>
@@ -176,13 +188,15 @@ export default async function HomePage() {
           </div>
         ) : null}
 
-        <BestProducts products={products} />
+        <BestProducts best={best} />
 
         <div style={{ marginTop: 28 }}>
           <RealtimeReviewTicker reviews={recentReviews} />
         </div>
 
         <MdPicks products={products} />
+
+        <TrendingProducts products={products} counts={trendingCounts} excludeIds={trendingExcludeIds} />
 
         <div id="products" style={{ marginTop: 28, scrollMarginTop: 90 }}>
           <div className="section-head">

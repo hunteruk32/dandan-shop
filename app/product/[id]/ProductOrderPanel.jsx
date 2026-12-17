@@ -2,6 +2,7 @@
 
 import { usePurchase } from "./PurchaseProvider";
 import QtyStepper from "./QtyStepper";
+import OptionSelect from "./OptionSelect";
 import { getDiscount } from "@/lib/pricing";
 import { sameDayShippingNotice } from "@/lib/shippingNotice";
 
@@ -54,16 +55,16 @@ export default function ProductOrderPanel({ product }) {
       {!multi && product.options.length > 0 && (
         <>
           <label style={{ fontSize: 13, fontWeight: 700 }}>옵션</label>
-          <select className="input" value={optionIndex} onChange={(e) => setOptionIndex(Number(e.target.value))}>
-            {product.options.map((o, i) => {
+          <OptionSelect
+            ariaLabel="옵션 선택"
+            items={product.options.map((o) => {
               const d = getDiscount(o.listPrice, o.price);
-              return (
-                <option key={i} value={i}>
-                  {o.name} — {o.price.toLocaleString()}원{d ? ` (${d.rate}%↓)` : ""}
-                </option>
-              );
+              return { label: `${o.name} — ${o.price.toLocaleString()}원${d ? ` (${d.rate}%↓)` : ""}` };
             })}
-          </select>
+            value={optionIndex}
+            onChange={setOptionIndex}
+            buttonStyle={{ minHeight: 42, padding: "8px 12px", fontSize: 14 }}
+          />
         </>
       )}
 

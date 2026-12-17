@@ -936,3 +936,52 @@ a { color: inherit; text-decoration: none; }
     display: none;
   }
 }
+
+/* ===== 취향 게임 (/taste) ===== */
+.taste-wrap { max-width: 480px; }
+.taste-card { background: #fff; border-radius: 18px; padding: 22px 18px 24px; box-shadow: 0 6px 24px rgba(23,43,59,.10); border: 1px solid var(--line); }
+.taste-badge { display: inline-block; font-size: 12px; font-weight: 800; color: var(--ink); background: var(--star); border-radius: 999px; padding: 5px 12px; margin-bottom: 12px; }
+.taste-intro, .taste-loading, .taste-result { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.taste-title { font-size: 26px; font-weight: 900; color: var(--ink); margin: 0; line-height: 1.3; }
+.taste-sub { font-size: 14px; line-height: 1.6; color: var(--muted); margin: 0; }
+.taste-intro-icons { font-size: 34px; letter-spacing: 6px; margin: 8px 0; animation: taste-bob 1.6s ease-in-out infinite; }
+.taste-start { display: block; width: 100%; background: var(--ink); color: #fff; font-weight: 900; font-size: 16px; letter-spacing: .5px; border: none; border-radius: 12px; padding: 14px; cursor: pointer; text-decoration: none; }
+.taste-skip { background: none; border: none; color: var(--muted); font-size: 13px; text-decoration: underline; cursor: pointer; padding: 6px; }
+.taste-hud { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.taste-stage { font-size: 12px; font-weight: 800; color: var(--ink); background: var(--bg); border-radius: 999px; padding: 4px 10px; }
+.taste-count { font-size: 12px; font-weight: 800; color: var(--muted); }
+.taste-exp-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 4px; width: 100%; }
+.taste-exp { height: 12px; width: 100%; border-radius: 999px; background: var(--line); overflow: hidden; }
+.taste-exp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--star), var(--accent)); transition: width .5s cubic-bezier(.3,1.4,.5,1); }
+.taste-combo, .taste-combo-space { height: 24px; margin: 8px 0 0; text-align: center; font-size: 13px; font-weight: 900; color: var(--accent); }
+.taste-combo { animation: taste-pop .4s ease; }
+.taste-q { font-size: 19px; font-weight: 800; color: var(--ink); text-align: center; margin: 8px 0 18px; line-height: 1.45; }
+.taste-vs { display: flex; flex-direction: column; align-items: stretch; gap: 0; position: relative; }
+.taste-vs .taste-option { padding: 22px 12px; }
+.taste-vs-badge { align-self: center; z-index: 2; margin: -14px 0; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--star); font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center; border: 3px solid #fff; box-shadow: 0 3px 10px rgba(23,43,59,.3); }
+.taste-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.taste-grid .taste-option { padding: 16px 8px; }
+.taste-option { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--bg-soft); border: 2px solid var(--line); border-radius: 16px; cursor: pointer; font-family: inherit; color: var(--ink); transition: transform .18s, box-shadow .18s, border-color .18s, opacity .3s; }
+.taste-option:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--ink); box-shadow: 0 6px 16px rgba(23,43,59,.15); }
+.taste-option:active:not(:disabled) { transform: scale(.97); }
+.taste-emoji { font-size: 44px; line-height: 1.1; }
+.taste-label { font-size: 17px; font-weight: 900; }
+.taste-optsub { font-size: 12px; color: var(--muted); }
+.taste-option.is-picked { border-color: var(--star); background: #FFF8E1; transform: scale(1.04); box-shadow: 0 0 0 4px rgba(228,184,74,.35); animation: taste-pop .4s ease; }
+.taste-option.is-faded { opacity: .35; transform: scale(.96); }
+.taste-plus { position: absolute; top: 6px; right: 10px; font-size: 12px; font-weight: 900; color: var(--accent); animation: taste-float .7s ease-out forwards; }
+.taste-spinner { font-size: 56px; animation: taste-spin 1s linear infinite; }
+.taste-loading-text { font-size: 16px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+.taste-result-emoji { font-size: 72px; line-height: 1; animation: taste-pop .6s ease; }
+.taste-result-label { font-size: 13px; color: var(--muted); font-weight: 700; }
+.taste-tag { font-size: 13px; font-weight: 800; color: var(--ink); background: var(--bg); border-radius: 999px; padding: 5px 12px; }
+.taste-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0 12px; }
+.taste-chip { font-size: 12px; font-weight: 700; color: var(--ink); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; }
+.taste-note { font-size: 12px; color: var(--error); margin: 0; }
+@keyframes taste-pop { 0% { transform: scale(.8); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@keyframes taste-float { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 1; } }
+@keyframes taste-spin { to { transform: rotate(360deg); } }
+@keyframes taste-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.taste-tag2 { font-size: 12px; font-weight: 700; color: var(--muted); }
+.taste-milestone { margin: 10px 0 0; text-align: center; font-size: 12px; font-weight: 800; color: var(--ink); background: #FFF8E1; border: 1px dashed var(--star); border-radius: 10px; padding: 7px 10px; animation: taste-pop .4s ease; }
+.taste-cheer { position: absolute; top: 6px; left: 10px; font-size: 11px; font-weight: 800; color: var(--ink); background: var(--star); border-radius: 999px; padding: 3px 9px; animation: taste-pop .35s ease; }

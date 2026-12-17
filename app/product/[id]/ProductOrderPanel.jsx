@@ -3,6 +3,8 @@
 import { usePurchase } from "./PurchaseProvider";
 import QtyStepper from "./QtyStepper";
 import OptionSelect from "./OptionSelect";
+import KindCapacitySelect from "./KindCapacitySelect";
+import { groupKindCapacity } from "@/lib/optionGroups";
 import { getDiscount } from "@/lib/pricing";
 import { sameDayShippingNotice } from "@/lib/shippingNotice";
 
@@ -45,6 +47,7 @@ export default function ProductOrderPanel({ product }) {
     buyNow,
   } = usePurchase();
   const shippingFee = multi ? multiShipping : singleShipping;
+  const kindGroups = multi ? null : groupKindCapacity(product.options);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 20 }}>
@@ -55,6 +58,9 @@ export default function ProductOrderPanel({ product }) {
       {!multi && product.options.length > 0 && (
         <>
           <label style={{ fontSize: 13, fontWeight: 700 }}>옵션</label>
+          {kindGroups ? (
+            <KindCapacitySelect groups={kindGroups} buttonStyle={{ minHeight: 42, padding: "8px 12px", fontSize: 14 }} />
+          ) : (
           <OptionSelect
             ariaLabel="옵션 선택"
             items={product.options.map((o) => {
@@ -65,6 +71,7 @@ export default function ProductOrderPanel({ product }) {
             onChange={setOptionIndex}
             buttonStyle={{ minHeight: 42, padding: "8px 12px", fontSize: 14 }}
           />
+          )}
         </>
       )}
 

@@ -1,15 +1,7 @@
 import ProductGridCard from "./ProductGridCard";
 
-export default function BestProducts({ products }) {
-  const available = products.filter((p) => p.status !== "품절");
-  // 최근 판매량(recentSalesCount) 기준 — "이번 주 베스트"라는 제목에 맞게, 가게 오픈 이후
-  // 전체 누적이 아니라 최근 N일(app/page.jsx의 BEST_PRODUCTS_WINDOW_DAYS) 판매만 반영한다.
-  const sold = available.filter((p) => p.recentSalesCount > 0);
-  const best = (sold.length >= 4 ? sold : available)
-    .slice()
-    .sort((a, b) => (b.recentSalesCount || 0) - (a.recentSalesCount || 0))
-    .slice(0, 4);
-
+// 어떤 상품을 보여줄지는 app/page.jsx에서 lib/best.js 기준으로 골라서 넘겨준다.
+export default function BestProducts({ best }) {
   if (best.length === 0) return null;
 
   return (

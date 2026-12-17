@@ -4,6 +4,7 @@ import { useState } from "react";
 import { getDiscount } from "@/lib/pricing";
 import { usePurchase } from "./PurchaseProvider";
 import QtyStepper from "./QtyStepper";
+import { groupKindCapacity, indexForKind, locate } from "@/lib/optionGroups";
 
 // 옵션 이름 앞의 "대A", "소B" 같은 크기+등급 표기를 읽는다.
 const GRADE_RE = /^(대|소)([A-Z])(?![A-Za-z])/;
@@ -180,6 +181,56 @@ function SizeWeightPicker({ options }) {
   );
 }
 
+// "종류 + 용량" 옵션(젓갈 등): 종류를 먼저 고르면 그 종류의 용량만 아래에 보여주는 2단 선택.
+function KindCapacityPicker({ groups }) {
+  const { optionIndex, setOptionIndex } = usePurchase();
+  const { kind, cap } = locate(groups, optionIndex);
+  const active = groups.find((g) => g.kind === kind) || groups[0];
+  return (
+    <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>종류 선택</div>
+        <div role="radiogroup" aria-label="종류 선택" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {groups.map((g) => {
+            const on = g.kind === active.kind;
+            const min = Math.min(...g.items.map((it) => it.option.price));
+            return (
+              <button
+                key={g.kind}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setOptionIndex(indexForKind(groups, g.kind, cap))}
+                className="card"
+                style={{
+                  padding: "7px 12px",
+                  cursor: "pointer",
+                  font: "inherit",
+                  color: "inherit",
+                  textAlign: "left",
+                  border: on ? "2px solid var(--ink)" : "1px solid var(--line)",
+                  background: on ? "var(--bg-soft)" : "#fff",
+                }}
+              >
+                <span style={{ display: "block", fontSize: 13, fontWeight: 700 }}>{g.kind}</span>
+                <span style={{ display: "block", fontSize: 11, color: "var(--muted)" }}>{min.toLocaleString()}원~</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>용량 선택</div>
+        <div role="radiogroup" aria-label="용량 선택" style={rowsStyle}>
+          {active.items.map((it) => (
+            <OptionRow key={it.index} o={{ ...it.option, name: `${active.kind} ${it.cap}` }} index={it.index} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const rowsStyle = { display: "flex", flexDirection: "column", gap: 6 };
 
 function Chip({ children, color }) {
@@ -207,6 +258,9 @@ export default function OptionList({ options }) {
   const sizeWeight = !multi && !graded && options.every((o) => SIZE_WEIGHT_RE.test(o.name));
 
   if (sizeWeight) return <SizeWeightPicker options={options} />;
+
+  const kindGroups = !multi && !graded ? groupKindCapacity(options) : null;
+  if (kindGroups) return <KindCapacityPicker groups={kindGroups} />;
 
   // 등급 표기가 없는 상품은 예전처럼 한 줄 목록.
   if (!graded) {

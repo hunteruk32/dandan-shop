@@ -2,12 +2,15 @@
 
 import { usePurchase } from "./PurchaseProvider";
 import OptionSelect from "./OptionSelect";
+import KindCapacitySelect from "./KindCapacitySelect";
+import { groupKindCapacity } from "@/lib/optionGroups";
 
 // 화면 하단에 항상 붙어 따라다니는 구매 바. 옵션 목록·주문 패널과 같은 선택(옵션·수량)을
 // 공유하므로, 여기서 누르면 지금 골라둔 옵션 그대로 담기/구매가 된다.
 export default function StickyBuyBar() {
   const { product, selectedOption, optionIndex, setOptionIndex, discount, total, qty, purchasable, canBuy, multi, totalQty, added, addToCart, buyNow } = usePurchase();
   const multiOpt = product.options.length > 1;
+  const kindGroups = multi ? null : groupKindCapacity(product.options);
 
   return (
     <div
@@ -34,6 +37,9 @@ export default function StickyBuyBar() {
           </div>
         ) : multiOpt ? (
           <div style={{ flex: 1, minWidth: 0 }}>
+            {kindGroups ? (
+              <KindCapacitySelect groups={kindGroups} gap={6} showPrice={false} buttonStyle={{ height: 34, padding: "0 8px", fontSize: 13 }} />
+            ) : (
             <OptionSelect
               ariaLabel="옵션 선택"
               items={product.options.map((o) => ({ label: `${o.name} — ${o.price.toLocaleString()}원` }))}
@@ -41,6 +47,7 @@ export default function StickyBuyBar() {
               onChange={setOptionIndex}
               buttonStyle={{ height: 34, padding: "0 8px", fontSize: 13 }}
             />
+            )}
           </div>
         ) : (
           <div style={{ fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", flex: 1, minWidth: 0 }}>

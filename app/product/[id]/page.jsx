@@ -97,12 +97,14 @@ export default async function ProductPage({ params }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
       />
       <SiteHeader />
-      <div className="wrap" style={{ paddingBottom: 130 }}>
+      <div className="wrap pd-wrap" style={{ paddingBottom: 130 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <NavIcons dark={false} />
           <CartLink dark={false} />
         </div>
 
+        <div className="pd-grid">
+        <div className="pd-main">
         <div style={{ marginTop: 12 }}>
         {product.image ? (
           <ZoomableImage className="detail-image" src={product.image} alt={product.name} />
@@ -111,7 +113,7 @@ export default async function ProductPage({ params }) {
         )}
       </div>
 
-      <div style={{ marginTop: 16, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+      <div className="pd-mobile-only" style={{ marginTop: 16, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <div>
           <div style={{ fontSize: 12, color: "var(--muted)" }}>{product.category}</div>
           <h1 style={{ fontSize: 20, fontWeight: 800, margin: "4px 0" }}>{product.name}</h1>
@@ -130,11 +132,11 @@ export default async function ProductPage({ params }) {
         <span className="badge" style={{ borderColor: s.border, color: s.fg }}>{product.status}</span>
       </div>
 
-      <ShippingCutoffTimer cutoffTime={product.shippingCutoff} />
+      <div className="pd-mobile-only"><ShippingCutoffTimer cutoffTime={product.shippingCutoff} /></div>
 
       <ProductTestimonials product={product} />
 
-      <div id="quick-order">
+      <div id="quick-order" className="pd-mobile-only">
         <ProductOrderPanel product={product} />
       </div>
 
@@ -176,8 +178,33 @@ export default async function ProductPage({ params }) {
         <ReviewSection key={product.id} productId={product.id} initial={reviewData} />
       </Suspense>
 
-      <div id="bottom-order">
+      <div id="bottom-order" className="pd-mobile-only">
         <ProductOrderPanel product={product} />
+      </div>
+      </div>
+
+      <aside className="pd-aside" aria-label="구매 옵션">
+        <div className="pd-aside-card">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>{product.category}</div>
+            <span className="badge" style={{ borderColor: s.border, color: s.fg }}>{product.status}</span>
+          </div>
+          <h1 className="pd-aside-title">{product.name}</h1>
+          {discount ? (
+            <div style={{ fontSize: 13, color: "var(--muted)", textDecoration: "line-through" }}>
+              {discount.listPrice.toLocaleString()}원
+            </div>
+          ) : null}
+          <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
+            {discount ? <span style={{ fontWeight: 800, fontSize: 18, color: "var(--ink)" }}>{discount.rate}%</span> : null}
+            <div className="price" style={{ fontSize: 24 }}>
+              {product.price.toLocaleString()}원{product.options.length > 1 ? "부터" : ""}
+            </div>
+          </div>
+          <ShippingCutoffTimer cutoffTime={product.shippingCutoff} />
+          <ProductOrderPanel product={product} />
+        </div>
+      </aside>
       </div>
 
       <StickyBuyBar />

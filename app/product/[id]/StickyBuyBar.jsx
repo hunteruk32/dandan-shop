@@ -11,6 +11,7 @@ export default function StickyBuyBar() {
 
   return (
     <div
+      className="pd-sticky-bar"
       style={{
         position: "fixed",
         left: 0,

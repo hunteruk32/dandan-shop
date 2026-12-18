@@ -146,6 +146,7 @@ export default async function ProductPage({ params }) {
 
       <TrustGuaranteeBlock cutoffTime={product.shippingCutoff} />
 
+      {/* blocks가 없으면(p024처럼 notice·steps·info만 있는 경우 포함) 시트 detail_image를 보여준다. */}
       {extras?.blocks?.length ? (
         <DetailBlocks blocks={extras.blocks} name={product.name} detailImage={product.detailImage} />
       ) : product.detailImage && (

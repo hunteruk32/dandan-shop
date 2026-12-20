@@ -52,6 +52,9 @@ export default function MobileMenu({ categories, categoryImages = {} }) {
             <Link href="/#products" className="mobile-menu-all" onClick={() => setOpen(false)}>
               전체 상품 보기
             </Link>
+            <Link href="/reviews" className="mobile-menu-all" onClick={() => setOpen(false)}>
+              구매 후기 모아보기
+            </Link>
             <div className="mobile-menu-grid">
               {categories.map((c) => (
                 <Link

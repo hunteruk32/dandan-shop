@@ -69,6 +69,7 @@ export default async function SiteHeader({ presentCategories, categoryImages }) 
         {categories.map((c) => (
           <Link key={c} href={`/?category=${encodeURIComponent(c)}#products`}>{c}</Link>
         ))}
+        <Link href="/reviews">후기</Link>
       </nav>
     </div>
   );

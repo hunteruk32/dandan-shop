@@ -31,6 +31,7 @@ export default function RealtimeReviewTicker({ reviews }) {
       <div className="review-ticker-head">
         <span className="review-ticker-dot" />
         실시간 구매 후기
+        <Link href="/reviews" style={{ marginLeft: "auto", fontSize: 12, fontWeight: 700 }}>후기 모아보기 ›</Link>
       </div>
       <div className="review-ticker-viewport">
         <div

@@ -32,3 +32,4 @@ ESM PLUS는 `.mp4`를 호스팅하지 않는다. 아래 상품만 `lib/productDe
 - 상세 이미지 (`J`열): `p024`, `p037`, `p083`, `p104`, `p115`, `p149`
 - `p024`는 상세 18장을 세로로 이은 `p024_detail_20261218.jpg`를 `J`열에 두고, `featured`·`notice`·`steps`·`info`는 `productDetailExtras`에 남겼다.
 - `p121`, `p127`은 썸네일 override만 지우고, `.mp4`가 들어 있는 `blocks`는 남겼다.
+- `p115`는 2026-12-20에 main이 상세를 `1KG 85미 내외` 안내로 고쳤다(`public/product-images/p115/detail_20261220b.jpg`). 시트 `J`열은 아직 `p115_detail_20261218.jpg`라서, 새 이미지를 ESM PLUS에 올리고 `J`열을 바꾸기 전까지 `blocks`를 유지한다. 시트가 새 이미지를 가리키면 그 `blocks`를 지운다.

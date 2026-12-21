@@ -29,13 +29,19 @@ export default function OptionSelect({ items, value, onChange, ariaLabel, button
 
   useEffect(() => {
     if (!open) return;
+    // 모바일(하단 시트)만 뒤 화면 스크롤을 잠근다. PC는 잠그면 스크롤바가 사라져 화면이 좌우로 흔들리므로
+    // 잠그지 않고, 대신 페이지가 스크롤되면 목록을 닫는다.
+    const desktop = window.matchMedia("(min-width: 900px)").matches;
     const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (!desktop) document.body.style.overflow = "hidden";
     const onKey = (e) => e.key === "Escape" && setOpen(false);
+    const onScroll = () => setOpen(false);
     window.addEventListener("keydown", onKey);
+    if (desktop) window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      document.body.style.overflow = prev;
+      if (!desktop) document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
+      if (desktop) window.removeEventListener("scroll", onScroll);
     };
   }, [open]);
 

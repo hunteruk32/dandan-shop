@@ -7,6 +7,25 @@ import { useEffect, useRef, useState } from "react";
 export default function OptionSelect({ items, value, onChange, ariaLabel, buttonStyle }) {
   const [open, setOpen] = useState(false);
   const listRef = useRef(null);
+  const btnRef = useRef(null);
+  // PC: 우측 고정 패널 안에서 목록이 화면 아래로 잘리지 않도록, 남는 공간이 넓은 쪽(위/아래)으로 열고 높이를 맞춘다.
+  const [place, setPlace] = useState(null);
+
+  const openList = () => {
+    let next = null;
+    if (typeof window !== "undefined" && window.matchMedia("(min-width: 900px)").matches && btnRef.current) {
+      const r = btnRef.current.getBoundingClientRect();
+      const below = window.innerHeight - r.bottom - 16;
+      const head = document.querySelector(".site-header");
+      const headBottom = head ? head.getBoundingClientRect().bottom : 0;
+      const above = r.top - Math.max(headBottom, 0) - 8;
+      const want = Math.min(320, items.length * 64);
+      const up = below < want && above > below;
+      next = { up, maxH: Math.max(160, Math.min(320, up ? above : below)) };
+    }
+    setPlace(next);
+    setOpen(true);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -28,7 +47,8 @@ export default function OptionSelect({ items, value, onChange, ariaLabel, button
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
-        onClick={() => setOpen(true)}
+        ref={btnRef}
+        onClick={openList}
         style={{
           display: "flex",
           alignItems: "center",
@@ -51,7 +71,17 @@ export default function OptionSelect({ items, value, onChange, ariaLabel, button
       {open && (
         <>
           <div className="os-backdrop" onClick={() => setOpen(false)} />
-          <div role="listbox" className="os-panel">
+          <div
+            role="listbox"
+            className="os-panel"
+            style={
+              place
+                ? place.up
+                  ? { top: "auto", bottom: "calc(100% + 4px)", maxHeight: place.maxH }
+                  : { maxHeight: place.maxH }
+                : undefined
+            }
+          >
             {items.map((it, i) => (
               <button
                 key={i}

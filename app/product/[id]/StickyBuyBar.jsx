@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePurchase } from "./PurchaseProvider";
-import OptionMatrix from "./OptionMatrix";
+import OptionList from "./OptionList";
 import QtyStepper from "./QtyStepper";
 import OptionSelect from "./OptionSelect";
 import KindCapacitySelect from "./KindCapacitySelect";
@@ -74,7 +74,7 @@ export default function StickyBuyBar() {
                 <button type="button" aria-label="닫기" onClick={() => setOpen(false)} style={{ border: 0, background: "transparent", fontSize: 22, lineHeight: 1, padding: 6, cursor: "pointer", color: "var(--ink)" }}>✕</button>
               </div>
               <div style={{ overflowY: "auto", padding: "0 16px 12px", flex: 1 }}>
-                <OptionMatrix options={product.options} />
+                <OptionList options={product.options} />
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 14 }}>
                   <span style={{ fontSize: 13, fontWeight: 700 }}>수량</span>
                   <QtyStepper value={qty} min={1} onChange={setQty} />

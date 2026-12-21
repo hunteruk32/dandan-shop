@@ -13,6 +13,7 @@ import OpenChatFab from "../../OpenChatFab";
 import ProductTestimonials from "./ProductTestimonials";
 import ReviewSection from "./ReviewSection";
 import OptionListSection from "./OptionListSection";
+import TopOptionPicker from "./TopOptionPicker";
 import DetailBlocks, { DETAIL_FRAME } from "./DetailBlocks";
 import DetailNotice from "./DetailNotice";
 import DetailSteps from "./DetailSteps";
@@ -133,6 +134,8 @@ export default async function ProductPage({ params }) {
         </div>
         <span className="badge" style={{ borderColor: s.border, color: s.fg }}>{product.status}</span>
       </div>
+
+      {sheetMode ? <TopOptionPicker options={product.options} /> : null}
 
       <div className="pd-mobile-only"><ShippingCutoffTimer cutoffTime={product.shippingCutoff} /></div>
 

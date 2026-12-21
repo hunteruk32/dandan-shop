@@ -186,11 +186,14 @@ function KindCapacityPicker({ groups }) {
   const { optionIndex, setOptionIndex } = usePurchase();
   const { kind, cap } = locate(groups, optionIndex);
   const active = groups.find((g) => g.kind === kind) || groups[0];
+  const kindTitle = `${groups.meta?.kindTitle || "종류"} 선택`;
+  const capTitle = `${groups.meta?.capTitle || "용량"} 선택`;
+  const capOnly = !!groups.meta?.capOnly;
   return (
     <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 14 }}>
       <div>
-        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>종류 선택</div>
-        <div role="radiogroup" aria-label="종류 선택" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{kindTitle}</div>
+        <div role="radiogroup" aria-label={kindTitle} style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           {groups.map((g) => {
             const on = g.kind === active.kind;
             const min = Math.min(...g.items.map((it) => it.option.price));
@@ -220,10 +223,10 @@ function KindCapacityPicker({ groups }) {
         </div>
       </div>
       <div>
-        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>용량 선택</div>
-        <div role="radiogroup" aria-label="용량 선택" style={rowsStyle}>
+        <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>{capTitle}</div>
+        <div role="radiogroup" aria-label={capTitle} style={rowsStyle}>
           {active.items.map((it) => (
-            <OptionRow key={it.index} o={{ ...it.option, name: `${active.kind} ${it.cap}` }} index={it.index} />
+            <OptionRow key={it.index} o={{ ...it.option, name: capOnly ? it.cap : `${active.kind} ${it.cap}` }} index={it.index} />
           ))}
         </div>
       </div>

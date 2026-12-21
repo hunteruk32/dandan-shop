@@ -12,7 +12,7 @@ import StickyBuyBar from "./StickyBuyBar";
 import OpenChatFab from "../../OpenChatFab";
 import ProductTestimonials from "./ProductTestimonials";
 import ReviewSection from "./ReviewSection";
-import OptionList from "./OptionList";
+import OptionListSection from "./OptionListSection";
 import DetailBlocks, { DETAIL_FRAME } from "./DetailBlocks";
 import DetailNotice from "./DetailNotice";
 import DetailSteps from "./DetailSteps";
@@ -89,6 +89,8 @@ export default async function ProductPage({ params }) {
     },
   };
 
+  const sheetMode = !extras?.multiSelect && product.options.length > 1;
+
   return (
     <ProductPurchaseProvider product={product} multi={!!extras?.multiSelect}>
     <div>
@@ -136,13 +138,13 @@ export default async function ProductPage({ params }) {
 
       <ProductTestimonials product={product} />
 
-      <div id="quick-order" className="pd-mobile-only">
+      <div id="quick-order" className={`pd-mobile-only${sheetMode ? " pd-hide-mobile" : ""}`}>
         <ProductOrderPanel product={product} />
       </div>
 
       {extras?.notice && <DetailNotice notice={extras.notice} />}
 
-      <OptionList options={product.options} />
+      <OptionListSection options={product.options} />
 
       <TrustGuaranteeBlock cutoffTime={product.shippingCutoff} />
 
@@ -178,7 +180,7 @@ export default async function ProductPage({ params }) {
         <ReviewSection key={product.id} productId={product.id} initial={reviewData} />
       </Suspense>
 
-      <div id="bottom-order" className="pd-mobile-only">
+      <div id="bottom-order" className={`pd-mobile-only${sheetMode ? " pd-hide-mobile" : ""}`}>
         <ProductOrderPanel product={product} />
       </div>
       </div>

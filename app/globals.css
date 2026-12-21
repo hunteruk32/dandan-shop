@@ -964,6 +964,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ── 상품 상세: PC는 좌(사진·상세) + 우(옵션·장바구니·구매 고정 패널) ── */
 .pd-aside { display: none; }
+@media (max-width: 899px) { .pd-hide-mobile { display: none !important; } }
 @media (min-width: 900px) {
   .pd-wrap { padding-bottom: 72px !important; }
   .pd-grid {

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePurchase } from "./PurchaseProvider";
-import OptionList from "./OptionList";
+import OptionMatrix from "./OptionMatrix";
 import QtyStepper from "./QtyStepper";
 import OptionSelect from "./OptionSelect";
 import KindCapacitySelect from "./KindCapacitySelect";
@@ -34,16 +34,28 @@ export default function StickyBuyBar() {
             display: "flex", alignItems: "center", gap: 12,
           }}
         >
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {selectedOption ? selectedOption.name : product.name}
-            </div>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
-              {discount ? <span style={{ fontWeight: 800, fontSize: 14, color: "var(--ink)" }}>{discount.rate}%</span> : null}
-              <span className="price" style={{ marginTop: 0 }}>{(selectedOption ? selectedOption.price : product.price).toLocaleString()}원</span>
-            </div>
-          </div>
-          <button className="btn" style={{ minHeight: 46, padding: "0 28px", flexShrink: 0 }} onClick={() => setOpen(true)}>
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-haspopup="dialog"
+            style={{
+              flex: "1 1 0", minWidth: 0, minHeight: 50, border: "1px solid var(--ink)", background: "#fff", color: "var(--ink)",
+              borderRadius: 10, padding: "4px 12px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
+              fontFamily: "inherit", cursor: "pointer", textAlign: "left",
+            }}
+          >
+            <span style={{ minWidth: 0 }}>
+              <span style={{ display: "block", fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {selectedOption ? selectedOption.name : product.name}
+              </span>
+              <span style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
+                {discount ? <b style={{ fontSize: 13 }}>{discount.rate}%</b> : null}
+                <b style={{ fontSize: 16 }}>{(selectedOption ? selectedOption.price : product.price).toLocaleString()}원</b>
+              </span>
+            </span>
+            <span aria-hidden style={{ fontSize: 12 }}>▲ 옵션</span>
+          </button>
+          <button className="btn" style={{ flex: "0 0 auto", minHeight: 50, padding: "0 26px" }} onClick={buyNow} disabled={!canBuy}>
             {purchasable ? "구매하기" : product.status}
           </button>
         </div>
@@ -62,7 +74,7 @@ export default function StickyBuyBar() {
                 <button type="button" aria-label="닫기" onClick={() => setOpen(false)} style={{ border: 0, background: "transparent", fontSize: 22, lineHeight: 1, padding: 6, cursor: "pointer", color: "var(--ink)" }}>✕</button>
               </div>
               <div style={{ overflowY: "auto", padding: "0 16px 12px", flex: 1 }}>
-                <OptionList options={product.options} />
+                <OptionMatrix options={product.options} />
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 14 }}>
                   <span style={{ fontSize: 13, fontWeight: 700 }}>수량</span>
                   <QtyStepper value={qty} min={1} onChange={setQty} />

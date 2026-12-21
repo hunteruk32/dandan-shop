@@ -12,7 +12,7 @@ import StickyBuyBar from "./StickyBuyBar";
 import OpenChatFab from "../../OpenChatFab";
 import ProductTestimonials from "./ProductTestimonials";
 import ReviewSection from "./ReviewSection";
-import OptionList from "./OptionList";
+import OptionListSection from "./OptionListSection";
 import DetailBlocks, { DETAIL_FRAME } from "./DetailBlocks";
 import DetailNotice from "./DetailNotice";
 import DetailSteps from "./DetailSteps";
@@ -142,7 +142,7 @@ export default async function ProductPage({ params }) {
 
       {extras?.notice && <DetailNotice notice={extras.notice} />}
 
-      <OptionList options={product.options} />
+      <OptionListSection options={product.options} />
 
       <TrustGuaranteeBlock cutoffTime={product.shippingCutoff} />
 

@@ -4,7 +4,7 @@ export default async function sitemap() {
   const base = "https://www.dandan-shop.co.kr";
   const products = await getProducts();
 
-  const staticPages = ["", "/guide", "/contact", "/terms", "/privacy"].map((path) => ({
+  const staticPages = ["", "/guide", "/contact", "/reviews", "/terms", "/privacy"].map((path) => ({
     url: `${base}${path}`,
     lastModified: new Date(),
   }));

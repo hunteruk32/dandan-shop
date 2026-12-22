@@ -16,6 +16,7 @@ import MdPicks from "./MdPicks";
 import TrendingProducts from "./TrendingProducts";
 import TrustStrip from "./TrustStrip";
 import SignupPopup from "./SignupPopup";
+import NoticePopup from "./NoticePopup";
 import StatsBanner from "./StatsBanner";
 import RealtimeReviewTicker from "./RealtimeReviewTicker";
 
@@ -125,6 +126,7 @@ export default async function HomePage() {
       />
 
       <SignupPopup />
+      <NoticePopup />
       <SiteHeader presentCategories={presentCategories} categoryImages={categoryImages} />
 
       <div className="hero">

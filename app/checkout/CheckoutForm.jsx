@@ -252,6 +252,14 @@ export default function CheckoutForm() {
                   </button>
                 </div>
                 <span style={{ fontWeight: 700, fontSize: 14 }}>{(i.price * i.qty).toLocaleString()}원</span>
+                <button
+                  type="button"
+                  onClick={() => cart.removeItem(i.key)}
+                  aria-label="상품 삭제"
+                  style={{ border: "none", background: "none", color: "var(--muted)", fontSize: 12, cursor: "pointer", padding: 0 }}
+                >
+                  삭제
+                </button>
               </div>
             </div>
           ))}

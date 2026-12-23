@@ -5,8 +5,9 @@ import { useCart } from "../CartProvider";
 import PageTitleRow from "../PageTitleRow";
 import { REWARD_USE_MIN_ORDER_AMOUNT } from "@/lib/rewardPoints";
 import { isBenefitExcludedProduct } from "@/lib/benefitExclusions";
+import HolidayShippingNoticeLine from "../HolidayShippingNoticeLine";
 
-export default function CartView() {
+export default function CartView({ holidayNoticeActive = false }) {
   const cart = useCart();
 
   // 무료배송 기준은 실제로 없어서(배송비는 전부 상품별로만 계산됨) 보여주지 않는다.
@@ -88,6 +89,7 @@ export default function CartView() {
               <span>배송비</span>
               <span>{cart.shippingTotal.toLocaleString()}원</span>
             </div>
+            <HolidayShippingNoticeLine active={holidayNoticeActive} />
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 16, fontWeight: 800, marginTop: 6 }}>
             <span>총 결제금액</span>

@@ -7,6 +7,7 @@ import KindCapacitySelect from "./KindCapacitySelect";
 import { groupKindCapacity } from "@/lib/optionGroups";
 import { getDiscount } from "@/lib/pricing";
 import { sameDayShippingNotice } from "@/lib/shippingNotice";
+import HolidayShippingNoticeLine from "../../HolidayShippingNoticeLine";
 
 function MultiSummary({ lines, totalQty, shipping }) {
   if (!lines.length) {
@@ -25,7 +26,7 @@ function MultiSummary({ lines, totalQty, shipping }) {
   );
 }
 
-export default function ProductOrderPanel({ product }) {
+export default function ProductOrderPanel({ product, holidayNoticeActive = false }) {
   const {
     optionIndex,
     setOptionIndex,
@@ -88,6 +89,7 @@ export default function ProductOrderPanel({ product }) {
       </div>
       <div style={{ fontSize: 12, color: "var(--muted)", marginTop: -4 }}>
         {sameDayShippingNotice(product.shippingCutoff)}
+        <HolidayShippingNoticeLine active={holidayNoticeActive} style={{ marginTop: 6 }} />
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", fontSize: 15, fontWeight: 800 }}>

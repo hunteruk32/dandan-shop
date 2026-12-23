@@ -55,9 +55,36 @@ export default function StickyBuyBar() {
             </span>
             <span aria-hidden style={{ fontSize: 12 }}>▲ 옵션</span>
           </button>
-          <button className="btn" style={{ flex: "0 0 auto", minHeight: 50, padding: "0 26px" }} onClick={buyNow} disabled={!canBuy}>
-            {purchasable ? "구매하기" : product.status}
-          </button>
+          <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+            <button
+              type="button"
+              onClick={addToCart}
+              disabled={!canBuy}
+              aria-label="장바구니에 담기"
+              style={{
+                width: 54, minHeight: 50, border: "1px solid var(--ink)", background: "#fff", color: "var(--ink)",
+                borderRadius: 10, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+                gap: 2, fontFamily: "inherit", cursor: canBuy ? "pointer" : "not-allowed", opacity: canBuy ? 1 : 0.5,
+              }}
+            >
+              <span aria-hidden style={{ fontSize: 20, lineHeight: 1 }}>🛒</span>
+              <span style={{ fontSize: 10, lineHeight: 1 }}>{added ? "담았어요" : "장바구니"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={buyNow}
+              disabled={!canBuy}
+              aria-label="구매하기"
+              className="btn"
+              style={{
+                width: 64, minHeight: 50, padding: 0, display: "flex", flexDirection: "column", alignItems: "center",
+                justifyContent: "center", gap: 2, opacity: canBuy ? 1 : 0.5,
+              }}
+            >
+              <span aria-hidden style={{ fontSize: 20, lineHeight: 1 }}>💳</span>
+              <span style={{ fontSize: 10, lineHeight: 1 }}>{purchasable ? "구매하기" : product.status}</span>
+            </button>
+          </div>
         </div>
         {open ? (
           <div className="pd-option-sheet" role="dialog" aria-modal="true" aria-label="옵션 선택">

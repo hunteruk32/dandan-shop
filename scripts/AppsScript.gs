@@ -401,23 +401,30 @@ function handleStatusRequest(body) {
   const label = type === "cancel" ? "취소 요청" : "반품 요청";
   let historyEntry = timestamp + " [고객] " + label + (reason ? ": " + reason : "");
 
+  const row = data[targetRowNum - 1];
+  const itemName = String(row[9] || "").trim(); // 구매품목
+  const rowAmount = Number(row[13]) || 0; // 합계금액 — 이 줄(상품) 몫만큼만 부분 취소
+  let notifyLine = ""; // 텔레그램 알림에 덧붙일 처리 결과 한 줄
+
   // 토스페이먼츠로 결제된 주문(카드결제완료/입금확인 — 둘 다 paymentKey가 있다)의 취소
   // 요청이면 토스페이먼츠에 바로 결제취소를 요청한다(반품은 상품 회수 확인이 먼저 필요하므로
   // 자동화하지 않고 기존처럼 사람이 처리한다).
   const paymentStatus = String(sheet.getRange(targetRowNum, 15).getValue()).trim();
   if (type === "cancel" && (paymentStatus === "카드결제완료" || paymentStatus === "입금확인")) {
-    const row = data[targetRowNum - 1];
     const paymentKey = String(row[17] || "").trim();
-    const rowAmount = Number(row[13]) || 0; // 합계금액 — 이 줄(상품) 몫만큼만 부분 취소
 
     const cancelResult = cancelTossPayment(paymentKey, reason || "고객 요청", rowAmount);
     if (cancelResult.ok) {
       newStatus = "취소완료";
       sheet.getRange(targetRowNum, 15).setValue("결제취소완료");
       historyEntry += "\n" + timestamp + " [토스페이먼츠] 자동 취소완료 (" + rowAmount + "원)";
+      notifyLine = "✅ 토스 자동취소 완료 (" + rowAmount + "원)";
     } else {
       historyEntry += "\n" + timestamp + " [토스페이먼츠] 자동 취소 실패: " + cancelResult.error + " — 수동으로 확인해주세요.";
+      notifyLine = "⚠️ 토스 자동취소 실패: " + cancelResult.error + " — 수동 확인 필요!";
     }
+  } else if (type === "cancel") {
+    notifyLine = "(입금 전 주문 — 확인 후 처리해주세요)";
   }
 
   sheet.getRange(targetRowNum, 16).setValue(newStatus);
@@ -429,6 +436,17 @@ function handleStatusRequest(body) {
   tryFirstOrderBonus(sheet, targetRowNum); // 취소완료로 끝난 경우 등, 첫 주문 판정이 걸려있을 수 있음
 
   triggerRevalidate("orders");
+
+  // 고객이 취소·반품을 요청하면 바로 알아야 하므로(특히 자동취소 실패는 사람이 처리해야 함)
+  // 즉시 텔레그램으로 알린다.
+  sendTelegramMessage(
+    (type === "cancel" ? "🚫 주문취소 요청" : "↩️ 반품 요청") +
+      "\n\n" + itemName +
+      "\n" + rowAmount + "원" +
+      "\n주문번호: " + orderId +
+      "\n사유: " + (reason || "-") +
+      (notifyLine ? "\n\n" + notifyLine : "")
+  );
 
   return jsonOutput({ ok: true, newStatus: newStatus });
 }
@@ -815,6 +833,32 @@ function cancelTossPayment(paymentKey, reason, cancelAmount) {
  *      https://dandan-shop.co.kr/api/revalidate), REVALIDATE_SECRET(Vercel의
  *      REVALIDATE_SECRET과 동일한 값, 아무 랜덤 문자열로 만들면 됨)
  */
+/**
+ * 텔레그램 알림 — 고객이 취소·반품을 요청하면(handleStatusRequest) 즉시 사장님께 보낸다.
+ * 특히 토스 자동취소가 실패한 경우(API 정책 등)는 사람이 직접 확인해야 하므로 바로 알림이
+ * 와야 의미가 있다. 둘 다 없으면 조용히 건너뛴다(선택 기능 — 알림 실패해도 취소·반품
+ * 처리 자체엔 영향 없음, lib/telegram.js의 sendTelegramMessage와 같은 설계).
+ * 설정하려면:
+ *   1) 이 Apps Script 편집기에서 왼쪽 톱니바퀴(프로젝트 설정) 클릭
+ *   2) "스크립트 속성" 항목에서 "스크립트 속성 추가"를 두 번 — TELEGRAM_BOT_TOKEN,
+ *      TELEGRAM_CHAT_ID (둘 다 Vercel에 이미 설정된 값과 동일하게 — 새로 만들 필요 없음)
+ */
+function sendTelegramMessage(text) {
+  const token = PropertiesService.getScriptProperties().getProperty("TELEGRAM_BOT_TOKEN");
+  const chatId = PropertiesService.getScriptProperties().getProperty("TELEGRAM_CHAT_ID");
+  if (!token || !chatId) return;
+  try {
+    UrlFetchApp.fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify({ chat_id: chatId, text: text }),
+      muteHttpExceptions: true,
+    });
+  } catch (err) {
+    // 알림 실패해도 취소·반품 처리 자체엔 영향 없음
+  }
+}
+
 function triggerRevalidate(tag) {
   const url = PropertiesService.getScriptProperties().getProperty("REVALIDATE_URL");
   const secret = PropertiesService.getScriptProperties().getProperty("REVALIDATE_SECRET");

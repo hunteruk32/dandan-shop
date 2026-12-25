@@ -47,6 +47,9 @@ export default function ProductOrderPanel({ product }) {
     buyNow,
   } = usePurchase();
   const shippingFee = multi ? multiShipping : singleShipping;
+  // 여러 품목 담기 상품은 아직 아무것도 고르지 않았을 때(totalQty 0) multiShipping이 0이라
+  // "무료"로 보이던 문제 → 표시용으로만 기본 배송비를 보여준다. 합계(total)에는 넣지 않는다.
+  const displayShippingFee = multi && totalQty === 0 ? Number(product.shippingFee) || 0 : shippingFee;
   const kindGroups = multi ? null : groupKindCapacity(product.options);
 
   return (
@@ -84,7 +87,7 @@ export default function ProductOrderPanel({ product }) {
 
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "var(--muted)" }}>
         <span>배송비</span>
-        <span>{shippingFee ? `${shippingFee.toLocaleString()}원` : "무료"}</span>
+        <span>{displayShippingFee ? `${displayShippingFee.toLocaleString()}원` : "무료"}</span>
       </div>
       <div style={{ fontSize: 12, color: "var(--muted)", marginTop: -4 }}>
         {sameDayShippingNotice(product.shippingCutoff)}

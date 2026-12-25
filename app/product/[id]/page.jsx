@@ -23,6 +23,8 @@ import ShippingCutoffTimer from "../../ShippingCutoffTimer";
 import TrustGuaranteeBlock from "../../TrustGuaranteeBlock";
 import { getDiscount } from "@/lib/pricing";
 import { getReviews } from "@/lib/reviews";
+import { isHolidayShippingNoticeActive } from "@/lib/holidayShippingNotice";
+import HolidayShippingBanner from "../../HolidayShippingBanner";
 
 export const revalidate = 60;
 
@@ -74,6 +76,7 @@ export default async function ProductPage({ params }) {
   const discount = getDiscount(product.listPrice, product.price);
   const extras = getDetailExtras(product.id);
   const reviewData = await getReviews(product.id);
+  const holidayNoticeActive = isHolidayShippingNoticeActive();
 
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -142,7 +145,7 @@ export default async function ProductPage({ params }) {
       <ProductTestimonials product={product} />
 
       <div id="quick-order" className={`pd-mobile-only${sheetMode ? " pd-hide-mobile" : ""}`}>
-        <ProductOrderPanel product={product} />
+        <ProductOrderPanel product={product} holidayNoticeActive={holidayNoticeActive} />
       </div>
 
       {extras?.notice && <DetailNotice notice={extras.notice} />}
@@ -150,6 +153,8 @@ export default async function ProductPage({ params }) {
       <OptionListSection options={product.options} />
 
       <TrustGuaranteeBlock cutoffTime={product.shippingCutoff} />
+
+      <HolidayShippingBanner active={holidayNoticeActive} />
 
       {extras?.blocks?.length ? (
         <DetailBlocks blocks={extras.blocks} name={product.name} detailImage={product.detailImage} />
@@ -177,14 +182,14 @@ export default async function ProductPage({ params }) {
         </section>
       )}
 
-      <ProductCommonInfo product={product} extras={extras} imageHasNotice={!(extras?.blocks && !extras.blocks.some((b) => b.type === "detail")) && /gosi/i.test(product.detailImage || "")} />
+      <ProductCommonInfo product={product} extras={extras} holidayNoticeActive={holidayNoticeActive} imageHasNotice={!(extras?.blocks && !extras.blocks.some((b) => b.type === "detail")) && /gosi/i.test(product.detailImage || "")} />
 
       <Suspense fallback={null}>
         <ReviewSection key={product.id} productId={product.id} initial={reviewData} />
       </Suspense>
 
       <div id="bottom-order" className={`pd-mobile-only${sheetMode ? " pd-hide-mobile" : ""}`}>
-        <ProductOrderPanel product={product} />
+        <ProductOrderPanel product={product} holidayNoticeActive={holidayNoticeActive} />
       </div>
       </div>
 
@@ -207,7 +212,7 @@ export default async function ProductPage({ params }) {
             </div>
           </div>
           <ShippingCutoffTimer cutoffTime={product.shippingCutoff} />
-          <ProductOrderPanel product={product} />
+          <ProductOrderPanel product={product} holidayNoticeActive={holidayNoticeActive} />
         </div>
       </aside>
       </div>

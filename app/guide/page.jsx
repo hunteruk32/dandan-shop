@@ -1,5 +1,7 @@
 import SiteHeader from "../SiteHeader";
 import PageTitleRow from "../PageTitleRow";
+import HolidayShippingNoticeLine from "../HolidayShippingNoticeLine";
+import { isHolidayShippingNoticeActive } from "@/lib/holidayShippingNotice";
 
 export const metadata = {
   title: "이용안내 | 단단상회",
@@ -40,6 +42,7 @@ export default function GuidePage() {
 
         <Section title="4. 배송 안내">
           <p>오전 8시 30분까지 주문하시면 당일 발송해요. 신선도 유지를 위해 냉장·냉동 포장으로 발송돼요. 일부 상품은 마감 시각이 다를 수 있으며, 그 경우 해당 상품 페이지에 안내돼요.</p>
+          <HolidayShippingNoticeLine active={isHolidayShippingNoticeActive()} style={{ margin: 0, fontSize: 13 }} />
           <p>제주·도서산간 지역은 배송이 불가해요. 발송이 시작되면 "내 주문 확인"에서 택배사와 송장번호를 바로 확인할 수 있어요.</p>
         </Section>
 

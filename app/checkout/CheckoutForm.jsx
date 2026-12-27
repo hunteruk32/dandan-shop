@@ -14,8 +14,9 @@ import { buildLineItems } from "@/lib/orderLineItems";
 import { resolveShippingFees } from "@/lib/shipping";
 import { isBenefitExcludedProduct } from "@/lib/benefitExclusions";
 import { applyAllBenefits, resolveWelcomeUse } from "@/lib/welcomeBenefits";
+import HolidayShippingNoticeLine from "../HolidayShippingNoticeLine";
 
-export default function CheckoutForm() {
+export default function CheckoutForm({ holidayNoticeActive = false }) {
   const router = useRouter();
   const cart = useCart();
   const [phone, setPhone] = useState(undefined); // undefined = checking, null = logged out
@@ -341,6 +342,7 @@ export default function CheckoutForm() {
             <span>배송비</span>
             <span>{cart.shippingTotal.toLocaleString()}원</span>
           </div>
+          <HolidayShippingNoticeLine active={holidayNoticeActive} />
         </div>
 
         {phone && welcome.coupons.length === 0 && totalBalance === 0 && (

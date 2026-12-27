@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ISLAND_SHIPPING_NOTICE, sameDayShippingNotice } from "@/lib/shippingNotice";
+import HolidayShippingNoticeLine from "../../HolidayShippingNoticeLine";
 
 // 모든 상품 상세 하단 공통 영역: 상품정보고시 · 보관방법 · 배송방식 · 교환/환불.
 // 상품별 고시 행(info)이 있으면 그대로, 없으면 시트 정보로 기본 행을 만들고 라벨 확인 문구를 붙인다.
@@ -26,7 +27,7 @@ function Table({ rows }) {
   );
 }
 
-export default function ProductCommonInfo({ product, extras, imageHasNotice = false }) {
+export default function ProductCommonInfo({ product, extras, imageHasNotice = false, holidayNoticeActive = false }) {
   const info = extras?.info?.length ? extras.info : null;
   const storage = info?.find(([k]) => k === "보관방법")?.[1];
 
@@ -69,6 +70,7 @@ export default function ProductCommonInfo({ product, extras, imageHasNotice = fa
       <div style={tight}>
         <div>택배 발송 · 신선식품은 아이스박스·아이스팩으로 포장해 보내드려요.</div>
         <div>{sameDayShippingNotice(product.shippingCutoff)}</div>
+        <HolidayShippingNoticeLine active={holidayNoticeActive} style={{ marginTop: 4, fontSize: 11 }} />
         <div>{ISLAND_SHIPPING_NOTICE} 안내된 발송 예정일보다 3일 이상 지연되면 취소·전액 환불이 가능해요.</div>
       </div>
 
